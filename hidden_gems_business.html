@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Hidden Gems SG – Business Portal</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap');
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{--cream:#FEF6EC;--brown:#5C3D2E;--tan:#9B7B5A;--orange:#D4845A;--teal:#6BAD9B;--gold:#F2C94C;--border:#EDD8C0;--red:#E05050;}
+body{font-family:'Nunito',sans-serif;background:#F5F0EA;color:var(--brown);min-height:100vh;}
+
+/* TILE */
+.tile-strip{height:7px;background:repeating-linear-gradient(90deg,#E8A87C 0 20px,#6BAD9B 20px 40px,#F2C94C 40px 60px,#C46B3A 60px 80px,#9B7FD4 80px 100px,#6BAD9B 100px 120px);}
+
+/* LOGIN */
+#loginScreen{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;background:var(--cream);}
+.login-card{background:#fff;border-radius:24px;border:2px solid var(--border);padding:28px 24px;width:100%;max-width:380px;text-align:center;}
+.login-logo{font-size:2.2rem;margin-bottom:8px;}
+.login-title{font-size:1.3rem;font-weight:800;color:var(--brown);margin-bottom:4px;}
+.login-sub{font-size:.8rem;color:var(--tan);font-weight:600;margin-bottom:20px;}
+.login-field{width:100%;border:2px solid var(--border);border-radius:13px;padding:10px 13px;font-size:.88rem;font-family:'Nunito',sans-serif;color:var(--brown);outline:none;background:var(--cream);margin-bottom:10px;}
+.login-field:focus{border-color:var(--orange);}
+.btn-login{width:100%;background:var(--orange);color:#fff;border:none;border-radius:16px;padding:12px;font-size:.95rem;font-weight:800;cursor:pointer;font-family:'Nunito',sans-serif;margin-top:4px;}
+.btn-login:hover{background:#C07040;}
+.login-hint{font-size:.72rem;color:var(--tan);font-weight:600;margin-top:10px;}
+
+/* APP SHELL */
+#appShell{display:none;min-height:100vh;flex-direction:column;}
+.biz-nav{background:#fff;border-bottom:2px solid var(--border);padding:10px 16px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;}
+.biz-nav-left{display:flex;align-items:center;gap:10px;}
+.biz-avatar{width:36px;height:36px;border-radius:50%;background:var(--orange);display:flex;align-items:center;justify-content:center;font-size:1.1rem;font-weight:800;color:#fff;}
+.biz-nav-name{font-size:.95rem;font-weight:800;color:var(--brown);}
+.biz-nav-tag{font-size:.65rem;color:var(--teal);font-weight:700;background:#EFF8F5;border-radius:8px;padding:2px 7px;}
+.btn-logout{background:var(--border);color:var(--tan);border:none;border-radius:10px;padding:5px 12px;font-size:.72rem;font-weight:800;cursor:pointer;font-family:'Nunito',sans-serif;}
+
+/* TAB NAV */
+.tab-nav{background:#fff;border-bottom:2px solid var(--border);display:flex;}
+.tab-btn{flex:1;padding:11px 6px;font-size:.72rem;font-weight:800;color:var(--tan);cursor:pointer;border:none;background:none;font-family:'Nunito',sans-serif;border-bottom:3px solid transparent;transition:all .2s;}
+.tab-btn.active{color:var(--orange);border-bottom-color:var(--orange);}
+.tab-icon{font-size:1.15rem;display:block;margin-bottom:2px;}
+
+/* PAGES */
+.biz-page{display:none;padding:14px 14px 40px;max-width:480px;margin:0 auto;}
+.biz-page.active{display:block;}
+
+/* SECTION CARDS */
+.sec-card{background:#fff;border-radius:20px;border:2px solid var(--border);padding:16px;margin-bottom:14px;}
+.sec-card-title{font-size:.95rem;font-weight:800;color:var(--brown);margin-bottom:3px;display:flex;align-items:center;gap:7px;}
+.sec-card-sub{font-size:.73rem;color:var(--tan);font-weight:600;margin-bottom:14px;}
+
+/* QR SCANNER */
+.scanner-box{background:#1a1a1a;border-radius:18px;overflow:hidden;margin-bottom:14px;position:relative;aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px;}
+.scanner-frame{position:absolute;inset:0;pointer-events:none;}
+.corner{position:absolute;width:28px;height:28px;border-color:var(--gold);border-style:solid;}
+.corner.tl{top:14px;left:14px;border-width:3px 0 0 3px;border-radius:4px 0 0 4px;}
+.corner.tr{top:14px;right:14px;border-width:3px 3px 0 0;border-radius:0 4px 0 0;}
+.corner.bl{bottom:14px;left:14px;border-width:0 0 3px 3px;border-radius:0 0 0 4px;}
+.corner.br{bottom:14px;right:14px;border-width:0 3px 3px 0;border-radius:0 0 4px 0;}
+.scan-line{position:absolute;left:14px;right:14px;height:2px;background:linear-gradient(90deg,transparent,var(--gold),transparent);animation:scanMove 2s ease-in-out infinite;}
+@keyframes scanMove{0%{top:14px;opacity:1}49%{opacity:1}50%{top:calc(100% - 16px);opacity:0}51%{top:14px;opacity:0}52%{opacity:1}100%{top:calc(100% - 16px);opacity:1}}
+.scanner-placeholder{color:#555;font-size:.85rem;font-weight:700;text-align:center;}
+.scanner-icon{font-size:2.5rem;margin-bottom:4px;}
+.scanner-status{font-size:.72rem;color:#888;font-weight:600;}
+.btn-scan{width:100%;background:var(--orange);color:#fff;border:none;border-radius:14px;padding:12px;font-size:.9rem;font-weight:800;cursor:pointer;font-family:'Nunito',sans-serif;margin-top:4px;}
+.btn-scan:hover{background:#C07040;}
+.btn-scan.scanning{background:var(--teal);}
+
+/* Manual entry */
+.manual-row{display:flex;gap:8px;margin-top:10px;}
+.manual-input{flex:1;border:2px solid var(--border);border-radius:12px;padding:9px 11px;font-size:.83rem;font-family:'Nunito',sans-serif;color:var(--brown);outline:none;background:var(--cream);text-transform:uppercase;}
+.manual-input:focus{border-color:var(--orange);}
+.btn-manual{background:var(--brown);color:#fff;border:none;border-radius:12px;padding:9px 16px;font-size:.8rem;font-weight:800;cursor:pointer;font-family:'Nunito',sans-serif;}
+
+/* Scan result */
+.scan-result{border-radius:14px;padding:13px;margin-top:12px;display:none;}
+.scan-result.success{background:#EFF8F5;border:2px solid var(--teal);}
+.scan-result.error{background:#FFE8E8;border:2px solid var(--red);}
+.scan-result.already{background:#FFF8E7;border:2px solid var(--gold);}
+.result-icon{font-size:1.6rem;margin-bottom:4px;}
+.result-title{font-size:.88rem;font-weight:800;margin-bottom:3px;}
+.result-sub{font-size:.75rem;font-weight:600;color:var(--tan);line-height:1.5;}
+
+/* Scan log */
+.scan-log{margin-top:4px;}
+.log-item{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border);}
+.log-item:last-child{border-bottom:none;}
+.log-avatar{width:32px;height:32px;border-radius:50%;background:var(--cream);display:flex;align-items:center;justify-content:center;font-size:.82rem;font-weight:800;color:var(--brown);border:2px solid var(--border);flex-shrink:0;}
+.log-info{flex:1;}
+.log-id{font-size:.78rem;font-weight:800;color:var(--brown);}
+.log-time{font-size:.65rem;color:var(--tan);font-weight:600;}
+.log-badge{font-size:.65rem;font-weight:800;border-radius:8px;padding:2px 7px;}
+.badge-ok{background:#EFF8F5;color:#3D7A6B;}
+.badge-dup{background:#FFF8E7;color:#A07800;}
+.log-coins{font-size:.72rem;font-weight:800;color:var(--orange);}
+
+/* UPDATES / POSTS */
+.post-form-card{background:var(--cream);border-radius:14px;border:2px solid var(--border);padding:13px;margin-bottom:10px;}
+.form-label{font-size:.75rem;font-weight:800;color:var(--brown);margin-bottom:5px;}
+.form-input{width:100%;border:2px solid var(--border);border-radius:11px;padding:8px 10px;font-size:.8rem;font-family:'Nunito',sans-serif;color:var(--brown);outline:none;background:#fff;margin-bottom:9px;}
+.form-input:focus{border-color:var(--orange);}
+textarea.form-input{resize:none;}
+.tag-select{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;}
+.tag-opt{background:#fff;border:2px solid var(--border);border-radius:11px;padding:4px 11px;font-size:.72rem;font-weight:700;color:var(--tan);cursor:pointer;user-select:none;}
+.tag-opt.sel{background:#FFF0E4;border-color:var(--orange);color:var(--orange);}
+.btn-post{background:var(--orange);color:#fff;border:none;border-radius:13px;padding:10px 22px;font-size:.85rem;font-weight:800;cursor:pointer;font-family:'Nunito',sans-serif;width:100%;}
+.btn-post:hover{background:#C07040;}
+.char-count{font-size:.67rem;color:var(--tan);font-weight:600;text-align:right;margin-top:-6px;margin-bottom:8px;}
+
+/* Posted updates */
+.posted-update{background:#fff;border-radius:14px;border:2px solid var(--border);padding:12px;margin-bottom:9px;position:relative;}
+.update-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;}
+.update-type-badge{font-size:.65rem;font-weight:800;border-radius:8px;padding:2px 8px;}
+.type-promo{background:#FFF0E4;color:var(--orange);}
+.type-new{background:#EFF8F5;color:#3D7A6B;}
+.type-event{background:#F3EFFE;color:#6B4AA0;}
+.type-general{background:#FFF8E7;color:#A07800;}
+.update-time{font-size:.63rem;color:var(--tan);font-weight:600;}
+.update-title-txt{font-size:.86rem;font-weight:800;color:var(--brown);margin-bottom:3px;}
+.update-body-txt{font-size:.76rem;color:var(--tan);line-height:1.5;margin-bottom:7px;}
+.update-stats{display:flex;gap:12px;font-size:.68rem;font-weight:700;color:var(--tan);}
+.stat-item{display:flex;align-items:center;gap:3px;}
+.btn-delete{position:absolute;top:10px;right:10px;background:none;border:none;font-size:.8rem;cursor:pointer;color:var(--tan);}
+.btn-delete:hover{color:var(--red);}
+
+/* FEEDBACK */
+.fb-stars{display:flex;gap:6px;justify-content:center;margin:8px 0 10px;font-size:1.55rem;cursor:pointer;}
+.fb-star{opacity:.3;transition:opacity .15s;}.fb-star.on{opacity:1;}
+.fb-textarea{width:100%;border:2px solid var(--border);border-radius:13px;padding:10px 12px;font-size:.8rem;font-family:'Nunito',sans-serif;color:var(--brown);resize:none;outline:none;background:var(--cream);margin-bottom:10px;}
+.fb-textarea:focus{border-color:var(--orange);}
+.fb-cats{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;}
+.fb-cat{background:#fff;border:2px solid var(--border);border-radius:11px;padding:4px 11px;font-size:.72rem;font-weight:700;color:var(--tan);cursor:pointer;user-select:none;}
+.fb-cat.sel{background:#EFF8F5;border-color:var(--teal);color:#3D7A6B;}
+.btn-fb{background:var(--teal);color:#fff;border:none;border-radius:13px;padding:10px 22px;font-size:.85rem;font-weight:800;cursor:pointer;font-family:'Nunito',sans-serif;width:100%;}
+.fb-submitted{background:#EFF8F5;border:2px solid var(--teal);border-radius:14px;padding:16px;text-align:center;display:none;}
+
+/* MEDIA UPLOAD */
+.media-upload-zone{border:2.5px dashed var(--border);border-radius:14px;padding:22px 16px;text-align:center;cursor:pointer;background:var(--cream);transition:all .2s;margin-bottom:10px;}
+.media-upload-zone:hover,.media-upload-zone.drag-over{border-color:var(--orange);background:#FFF5EE;}
+.upload-icon{font-size:2rem;margin-bottom:5px;}
+.upload-txt{font-size:.82rem;font-weight:800;color:var(--brown);margin-bottom:3px;}
+.upload-sub{font-size:.68rem;color:var(--tan);font-weight:600;}
+.media-preview{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;}
+.preview-item{position:relative;width:88px;height:88px;border-radius:11px;overflow:hidden;border:2px solid var(--border);flex-shrink:0;}
+.preview-item img,.preview-item video{width:100%;height:100%;object-fit:cover;display:block;}
+.preview-remove{position:absolute;top:3px;right:3px;background:rgba(0,0,0,.55);color:#fff;border:none;border-radius:50%;width:20px;height:20px;font-size:.65rem;cursor:pointer;display:flex;align-items:center;justify-content:center;font-weight:800;}
+.preview-type{position:absolute;bottom:3px;left:3px;background:rgba(0,0,0,.55);color:#fff;border-radius:5px;padding:1px 5px;font-size:.58rem;font-weight:800;}
+.post-media-grid{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:7px;}
+.post-media-thumb{width:72px;height:72px;border-radius:9px;object-fit:cover;border:2px solid var(--border);}
+.post-media-video{width:72px;height:72px;border-radius:9px;object-fit:cover;border:2px solid var(--border);background:#1a1a1a;display:flex;align-items:center;justify-content:center;font-size:1.5rem;color:#fff;cursor:pointer;}
+.media-count-badge{background:var(--cream);border:2px solid var(--border);border-radius:9px;width:72px;height:72px;display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:800;color:var(--tan);}
+
+/* LIGHTBOX */
+.lightbox{display:none;position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:500;align-items:center;justify-content:center;flex-direction:column;}
+.lightbox.open{display:flex;}
+.lightbox-media{max-width:92vw;max-height:80vh;border-radius:12px;object-fit:contain;}
+.lightbox-close{position:absolute;top:14px;right:14px;background:rgba(255,255,255,.15);color:#fff;border:none;border-radius:50%;width:36px;height:36px;font-size:1.1rem;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+.lightbox-nav{display:flex;gap:12px;margin-top:14px;}
+.lb-nav-btn{background:rgba(255,255,255,.15);color:#fff;border:none;border-radius:50%;width:38px;height:38px;font-size:1.1rem;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+.lightbox-counter{color:rgba(255,255,255,.7);font-size:.75rem;font-weight:700;margin-top:8px;}
+
+/* STATS MINI */
+.stats-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px;}
+.stat-card{background:#fff;border-radius:14px;border:2px solid var(--border);padding:11px 12px;text-align:center;}
+.stat-num{font-size:1.4rem;font-weight:800;color:var(--brown);}
+.stat-lbl{font-size:.67rem;color:var(--tan);font-weight:700;}
+
+/* POPUP */
+.popup-overlay{display:none;position:fixed;inset:0;background:rgba(80,50,30,.5);z-index:300;align-items:center;justify-content:center;}
+.popup-overlay.open{display:flex;}
+.popup-box{background:#fff;border-radius:22px;padding:24px 20px;text-align:center;max-width:290px;width:92%;animation:popIn .3s ease;}
+@keyframes popIn{from{transform:scale(.85);opacity:0}to{transform:scale(1);opacity:1}}
+.popup-icon{font-size:2.8rem;margin-bottom:8px;}
+.popup-title{font-size:1rem;font-weight:800;color:var(--brown);margin-bottom:4px;}
+.popup-sub{font-size:.78rem;color:var(--tan);font-weight:600;margin-bottom:16px;line-height:1.5;}
+.popup-coins{font-size:1.4rem;font-weight:800;color:var(--orange);margin-bottom:14px;}
+.btn-popup{background:var(--orange);color:#fff;border:none;border-radius:13px;padding:10px 28px;font-size:.88rem;font-weight:800;cursor:pointer;font-family:'Nunito',sans-serif;}
+
+/* DAILY LIMIT BADGE */
+.limit-info{display:flex;align-items:center;gap:6px;background:#FFF8E7;border:2px solid var(--gold);border-radius:11px;padding:7px 11px;margin-bottom:12px;font-size:.73rem;font-weight:700;color:#7A5500;}
+</style>
+</head>
+<body>
+
+<div class="tile-strip"></div>
+
+<!-- LOGIN -->
+<div id="loginScreen">
+  <div class="login-card">
+    <div class="login-logo">🍬</div>
+    <div class="login-title">Business Portal</div>
+    <div class="login-sub">Hidden Gems SG — Partner Dashboard</div>
+    <input class="login-field" id="bizEmail" placeholder="Business email" type="email"/>
+    <input class="login-field" id="bizPass" placeholder="Password" type="password"/>
+    <button class="btn-login" onclick="doLogin()">Sign In →</button>
+    <div class="login-hint">Demo: any email + password will work 😊<br>e.g. meadowbrew@gmail.com / password123</div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="appShell" style="display:none;flex-direction:column;min-height:100vh;">
+
+  <!-- Nav -->
+  <div class="biz-nav">
+    <div class="biz-nav-left">
+      <div class="biz-avatar" id="bizAvatarNav">M</div>
+      <div>
+        <div class="biz-nav-name" id="bizNameNav">Meadowbrewsg</div>
+        <span class="biz-nav-tag">✓ Partner Business</span>
+      </div>
+    </div>
+    <button class="btn-logout" onclick="doLogout()">Log out</button>
+  </div>
+
+  <!-- Tabs -->
+  <div class="tab-nav">
+    <button class="tab-btn active" id="tab-scan" onclick="switchTab('scan')"><span class="tab-icon">📱</span>Scan QR</button>
+    <button class="tab-btn" id="tab-posts" onclick="switchTab('posts')"><span class="tab-icon">📣</span>Updates</button>
+    <button class="tab-btn" id="tab-feedback" onclick="switchTab('feedback')"><span class="tab-icon">💌</span>Feedback</button>
+  </div>
+
+  <!-- ══ SCAN PAGE ══ -->
+  <div class="biz-page active" id="page-scan">
+    <div class="sec-card">
+      <div class="sec-card-title">📱 Scan Customer QR Code</div>
+      <div class="sec-card-sub">Customer shows their personal QR code — you scan it to award coins. Each QR can only be scanned once per day.</div>
+
+      <div class="limit-info">🕐 Daily limit: 1 scan per customer QR · Resets at midnight</div>
+
+      <!-- Scanner visual -->
+      <div class="scanner-box" id="scannerBox">
+        <div class="scanner-frame">
+          <div class="corner tl"></div><div class="corner tr"></div>
+          <div class="corner bl"></div><div class="corner br"></div>
+          <div class="scan-line" id="scanLine" style="display:none;"></div>
+        </div>
+        <!-- Live camera feed -->
+        <video id="cameraFeed" playsinline muted style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none;border-radius:18px;"></video>
+        <canvas id="qrCanvas" style="display:none;"></canvas>
+        <!-- Placeholder shown when camera is off -->
+        <div id="scanPlaceholder" style="display:flex;flex-direction:column;align-items:center;gap:6px;z-index:2;">
+          <div class="scanner-icon" id="scannerIcon">📷</div>
+          <div class="scanner-placeholder" id="scannerTxt">Tap below to start scanning</div>
+          <div class="scanner-status" id="scannerStatus">Camera permission required on first use</div>
+        </div>
+      </div>
+
+      <!-- Camera toggle -->
+      <div style="display:flex;gap:8px;margin-top:6px;margin-bottom:4px;">
+        <button class="btn-scan" id="btnScan" onclick="startCamera()" style="flex:1;">Start Camera 📷</button>
+        <button style="background:var(--border);color:var(--brown);border:none;border-radius:14px;padding:12px 14px;font-size:.82rem;font-weight:800;cursor:pointer;font-family:'Nunito',sans-serif;" onclick="switchCamera()" id="btnSwitch" title="Flip camera" style="display:none;">🔄</button>
+      </div>
+      <div id="camError" style="display:none;background:#FFE8E8;border:2px solid #E05050;border-radius:12px;padding:10px 12px;font-size:.75rem;font-weight:700;color:#C03030;margin-bottom:8px;line-height:1.5;"></div>
+
+      <!-- Manual entry fallback -->
+      <div style="margin-top:12px;text-align:center;font-size:.72rem;font-weight:700;color:var(--tan);">— or enter User ID manually —</div>
+      <div class="manual-row">
+        <input class="manual-input" id="manualId" placeholder="e.g. HG-2024-AMK-0042" maxlength="20"/>
+        <button class="btn-manual" onclick="manualScan()">Verify</button>
+      </div>
+
+      <!-- Result -->
+      <div class="scan-result" id="scanResult">
+        <div class="result-icon" id="resultIcon">✅</div>
+        <div class="result-title" id="resultTitle">Coins Awarded!</div>
+        <div class="result-sub" id="resultSub"></div>
+      </div>
+    </div>
+
+    <!-- Today's scan stats -->
+    <div class="stats-row">
+      <div class="stat-card"><div class="stat-num" id="statScans">0</div><div class="stat-lbl">Scans today</div></div>
+      <div class="stat-card"><div class="stat-num" id="statCoins">0</div><div class="stat-lbl">Coins awarded</div></div>
+    </div>
+
+    <!-- Scan log -->
+    <div class="sec-card">
+      <div class="sec-card-title">🗒️ Today's Scan Log</div>
+      <div class="sec-card-sub">All customer QR scans from today</div>
+      <div class="scan-log" id="scanLog">
+        <div style="text-align:center;padding:18px 0;font-size:.8rem;font-weight:700;color:var(--tan);">No scans yet today lah!<br>Start scanning customers' QR codes~ 📱</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ POSTS PAGE ══ -->
+  <div class="biz-page" id="page-posts">
+    <!-- Compose -->
+    <div class="sec-card">
+      <div class="sec-card-title">✏️ Post a Business Update</div>
+      <div class="sec-card-sub">Share promotions, new products or events with your followers on Hidden Gems SG.</div>
+
+      <div class="post-form-card">
+        <div class="form-label">Post Type</div>
+        <div class="tag-select">
+          <span class="tag-opt sel" onclick="selectType(this,'Promotion')">🏷️ Promotion</span>
+          <span class="tag-opt" onclick="selectType(this,'New Product')">🆕 New Product</span>
+          <span class="tag-opt" onclick="selectType(this,'Event')">🎉 Event</span>
+          <span class="tag-opt" onclick="selectType(this,'General')">📢 General</span>
+        </div>
+
+        <div class="form-label">Title</div>
+        <input class="form-input" id="postTitle" placeholder="e.g. 20% Off This Weekend Only!" maxlength="60" oninput="updateCharCount('postTitle','titleCount',60)"/>
+        <div class="char-count"><span id="titleCount">0</span>/60</div>
+
+        <div class="form-label">Message</div>
+        <textarea class="form-input" id="postBody" rows="4" placeholder="Tell your customers what's happening! Keep it friendly and exciting lah~" maxlength="280" oninput="updateCharCount('postBody','bodyCount',280)"></textarea>
+        <div class="char-count"><span id="bodyCount">0</span>/280</div>
+
+        <div class="form-label">Photos / Videos</div>
+        <div class="media-upload-zone" id="mediaZone" onclick="document.getElementById('mediaInput').click()" ondragover="event.preventDefault();this.classList.add('drag-over')" ondragleave="this.classList.remove('drag-over')" ondrop="handleDrop(event)">
+          <div class="upload-icon">📸</div>
+          <div class="upload-txt">Tap to upload photos or videos</div>
+          <div class="upload-sub">JPG, PNG, GIF, MP4 · Max 5 files · 20MB each</div>
+        </div>
+        <input type="file" id="mediaInput" accept="image/*,video/*" multiple style="display:none" onchange="handleFiles(this.files)"/>
+        <div class="media-preview" id="mediaPreview"></div>
+
+        <div class="form-label">Validity (optional)</div>
+        <input class="form-input" id="postExpiry" type="date" style="margin-bottom:12px;"/>
+
+        <button class="btn-post" onclick="submitPost()">Publish Update 📣</button>
+      </div>
+    </div>
+
+    <!-- Posted updates -->
+    <div class="sec-card">
+      <div class="sec-card-title">📋 Your Posted Updates</div>
+      <div class="sec-card-sub">Updates visible to your followers on the app</div>
+      <div id="postedFeed">
+        <div style="text-align:center;padding:20px 0;font-size:.8rem;font-weight:700;color:var(--tan);">No updates posted yet.<br>Share something with your customers!</div>
+      </div>
+    </div>
+
+    <!-- Reach stats -->
+    <div class="sec-card">
+      <div class="sec-card-title">📊 Reach & Engagement</div>
+      <div class="sec-card-sub">How your updates are performing</div>
+      <div class="stats-row" style="margin-bottom:0;">
+        <div class="stat-card"><div class="stat-num">24</div><div class="stat-lbl">Followers</div></div>
+        <div class="stat-card"><div class="stat-num">142</div><div class="stat-lbl">Total views</div></div>
+        <div class="stat-card"><div class="stat-num">18</div><div class="stat-lbl">Post likes</div></div>
+        <div class="stat-card"><div class="stat-num">6</div><div class="stat-lbl">New visitors</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ FEEDBACK PAGE ══ -->
+  <div class="biz-page" id="page-feedback">
+    <div class="sec-card">
+      <div class="sec-card-title">💌 Share Your Feedback</div>
+      <div class="sec-card-sub">Help us make Hidden Gems SG better for businesses like yours! Your feedback goes directly to our team.</div>
+
+      <div id="fbForm">
+        <div style="font-size:.82rem;font-weight:800;color:var(--brown);margin-bottom:4px;">Overall experience with the platform</div>
+        <div class="fb-stars" id="fbStars">
+          <span class="fb-star" onclick="fbRate(1)">⭐</span><span class="fb-star" onclick="fbRate(2)">⭐</span>
+          <span class="fb-star" onclick="fbRate(3)">⭐</span><span class="fb-star" onclick="fbRate(4)">⭐</span>
+          <span class="fb-star" onclick="fbRate(5)">⭐</span>
+        </div>
+
+        <div style="font-size:.8rem;font-weight:800;color:var(--brown);margin-bottom:7px;">What are you rating?</div>
+        <div class="fb-cats">
+          <span class="fb-cat" onclick="this.classList.toggle('sel')">📱 QR Scanning</span>
+          <span class="fb-cat" onclick="this.classList.toggle('sel')">📣 Posting Updates</span>
+          <span class="fb-cat" onclick="this.classList.toggle('sel')">🪙 Coin System</span>
+          <span class="fb-cat" onclick="this.classList.toggle('sel')">👥 Customer Traffic</span>
+          <span class="fb-cat" onclick="this.classList.toggle('sel')">💻 App Usability</span>
+          <span class="fb-cat" onclick="this.classList.toggle('sel')">🤝 Partnership Support</span>
+        </div>
+
+        <div style="font-size:.8rem;font-weight:800;color:var(--brown);margin-bottom:6px;">Tell us more</div>
+        <textarea class="fb-textarea" id="fbText" rows="4" placeholder="What's working well? What can we improve? Any bugs or suggestions? We read every single feedback lah!"></textarea>
+
+        <div style="font-size:.8rem;font-weight:800;color:var(--brown);margin-bottom:6px;">Would you recommend us to other businesses?</div>
+        <div style="display:flex;gap:8px;margin-bottom:14px;">
+          <button class="fb-cat" id="recYes" onclick="setRec('yes')" style="flex:1;padding:9px;">👍 Yes, definitely!</button>
+          <button class="fb-cat" id="recMaybe" onclick="setRec('maybe')" style="flex:1;padding:9px;">🤔 Maybe</button>
+          <button class="fb-cat" id="recNo" onclick="setRec('no')" style="flex:1;padding:9px;">👎 Not yet</button>
+        </div>
+
+        <button class="btn-fb" onclick="submitFeedback()">Submit Feedback 📨</button>
+      </div>
+
+      <div class="fb-submitted" id="fbSubmitted">
+        <div style="font-size:2.2rem;margin-bottom:8px;">🙏</div>
+        <div style="font-size:.95rem;font-weight:800;color:var(--brown);margin-bottom:5px;">Thank you so much!</div>
+        <div style="font-size:.78rem;color:var(--tan);font-weight:600;line-height:1.6;">Your feedback has been sent to our team. We'll review it and get back to you if needed. Jia you and thank you for being a Hidden Gems partner! 🍬</div>
+      </div>
+    </div>
+
+    <!-- Previous feedback -->
+    <div class="sec-card">
+      <div class="sec-card-title">📬 Contact & Support</div>
+      <div class="sec-card-sub">Need help with your account or partnership?</div>
+      <div style="display:flex;flex-direction:column;gap:9px;">
+        <div style="background:var(--cream);border-radius:12px;padding:11px 13px;display:flex;align-items:center;gap:10px;">
+          <span style="font-size:1.4rem;">📧</span>
+          <div>
+            <div style="font-size:.8rem;font-weight:800;color:var(--brown);">Email Support</div>
+            <div style="font-size:.72rem;color:var(--tan);font-weight:600;">partners@hiddengemssg.com</div>
+          </div>
+        </div>
+        <div style="background:var(--cream);border-radius:12px;padding:11px 13px;display:flex;align-items:center;gap:10px;">
+          <span style="font-size:1.4rem;">💬</span>
+          <div>
+            <div style="font-size:.8rem;font-weight:800;color:var(--brown);">WhatsApp Business</div>
+            <div style="font-size:.72rem;color:var(--tan);font-weight:600;">+65 9123 4567 (Mon–Fri, 9am–6pm)</div>
+          </div>
+        </div>
+        <div style="background:var(--cream);border-radius:12px;padding:11px 13px;display:flex;align-items:center;gap:10px;">
+          <span style="font-size:1.4rem;">📖</span>
+          <div>
+            <div style="font-size:.8rem;font-weight:800;color:var(--brown);">Partner Guide</div>
+            <div style="font-size:.72rem;color:var(--tan);font-weight:600;">How to maximise your Hidden Gems listing</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Lightbox -->
+<div class="lightbox" id="lightbox">
+  <button class="lightbox-close" onclick="closeLightbox()">✕</button>
+  <div id="lbContent"></div>
+  <div class="lightbox-nav">
+    <button class="lb-nav-btn" onclick="lbNav(-1)">‹</button>
+    <button class="lb-nav-btn" onclick="lbNav(1)">›</button>
+  </div>
+  <div class="lightbox-counter" id="lbCounter"></div>
+</div>
+
+<!-- Scan Popup -->
+<div class="popup-overlay" id="scanPopup">
+  <div class="popup-box">
+    <div class="popup-icon" id="popupIcon">✅</div>
+    <div class="popup-title" id="popupTitle">Coins Awarded!</div>
+    <div class="popup-coins" id="popupCoins">+50 🪙</div>
+    <div class="popup-sub" id="popupSub">Customer's coins have been added. They can open their treasure chest now!</div>
+    <button class="btn-popup" onclick="closePopup()">Done ✓</button>
+  </div>
+</div>
+
+<script>
+// ── LOGIN ──
+let bizName='Meadowbrewsg', bizEmail='';
+const VALID_IDS={'HG-2024-AMK-0042':true,'HG-2024-AMK-0091':true,'HG-2024-AMK-0137':true,'HG-2024-BIS-0055':true};
+const scannedToday=new Set();
+let scanLog=[], totalScans=0, totalCoins=0;
+let postType='Promotion', fbRating=0, recChoice='';
+let posts=[];
+
+function doLogin(){
+  const e=document.getElementById('bizEmail').value.trim();
+  const p=document.getElementById('bizPass').value.trim();
+  if(!e||!p){alert('Enter your email and password lah!');return;}
+  bizEmail=e;
+  // Extract business name from email
+  const namePart=e.split('@')[0].replace(/[._]/g,' ').split(' ').map(w=>w.charAt(0).toUpperCase()+w.slice(1)).join(' ');
+  bizName=namePart||'Meadowbrewsg';
+  document.getElementById('bizNameNav').textContent=bizName;
+  document.getElementById('bizAvatarNav').textContent=bizName[0].toUpperCase();
+  document.getElementById('loginScreen').style.display='none';
+  document.getElementById('appShell').style.display='flex';
+}
+function doLogout(){
+  document.getElementById('loginScreen').style.display='flex';
+  document.getElementById('appShell').style.display='none';
+  document.getElementById('bizEmail').value='';
+  document.getElementById('bizPass').value='';
+}
+
+// ── TABS ──
+function switchTab(t){
+  document.querySelectorAll('.biz-page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('page-'+t).classList.add('active');
+  document.getElementById('tab-'+t).classList.add('active');
+}
+
+// ── CAMERA / QR SCANNER ──
+let cameraStream=null, scanAnimFrame=null, facingMode='environment', cameraActive=false;
+const video=()=>document.getElementById('cameraFeed');
+const canvas=()=>document.getElementById('qrCanvas');
+
+async function startCamera(){
+  if(cameraActive){stopCamera();return;}
+  const errEl=document.getElementById('camError');
+  errEl.style.display='none';
+  // Check jsQR loaded
+  if(typeof jsQR==='undefined'){
+    errEl.style.display='block';
+    errEl.textContent='⚠️ QR library not loaded. Please check your internet connection and refresh the page.';
+    return;
+  }
+  try{
+    // Stop any existing stream
+    if(cameraStream)cameraStream.getTracks().forEach(t=>t.stop());
+    const constraints={video:{facingMode,width:{ideal:1280},height:{ideal:720}}};
+    cameraStream=await navigator.mediaDevices.getUserMedia(constraints);
+    const v=video();
+    v.srcObject=cameraStream;
+    await v.play();
+    // Show camera, hide placeholder
+    v.style.display='block';
+    document.getElementById('scanPlaceholder').style.display='none';
+    document.getElementById('scanLine').style.display='block';
+    document.getElementById('btnScan').textContent='⏹ Stop Camera';
+    document.getElementById('btnScan').classList.add('scanning');
+    document.getElementById('btnSwitch').style.display='block';
+    document.getElementById('scannerBox').style.background='#000';
+    cameraActive=true;
+    scanLoop();
+  } catch(err){
+    errEl.style.display='block';
+    if(err.name==='NotAllowedError'){
+      errEl.textContent='📵 Camera permission denied. Please allow camera access in your browser settings, then try again.';
+    } else if(err.name==='NotFoundError'){
+      errEl.textContent='📷 No camera found on this device. Use the manual entry below instead.';
+    } else {
+      errEl.textContent=`⚠️ Could not start camera: ${err.message}. Use the manual ID entry below.`;
+    }
+  }
+}
+
+function stopCamera(){
+  if(cameraStream)cameraStream.getTracks().forEach(t=>t.stop());
+  cameraStream=null;cameraActive=false;
+  cancelAnimationFrame(scanAnimFrame);
+  const v=video();v.style.display='none';v.srcObject=null;
+  document.getElementById('scanPlaceholder').style.display='flex';
+  document.getElementById('scanLine').style.display='none';
+  document.getElementById('btnScan').textContent='Start Camera 📷';
+  document.getElementById('btnScan').classList.remove('scanning');
+  document.getElementById('btnSwitch').style.display='none';
+  document.getElementById('scannerBox').style.background='#1a1a1a';
+}
+
+async function switchCamera(){
+  facingMode=facingMode==='environment'?'user':'environment';
+  await startCamera();
+}
+
+function scanLoop(){
+  if(!cameraActive)return;
+  const v=video(),c=canvas();
+  if(v.readyState===v.HAVE_ENOUGH_DATA){
+    c.width=v.videoWidth;c.height=v.videoHeight;
+    const ctx=c.getContext('2d');
+    ctx.drawImage(v,0,0,c.width,c.height);
+    const imgData=ctx.getImageData(0,0,c.width,c.height);
+    const code=jsQR(imgData.data,imgData.width,imgData.height,{inversionAttempts:'dontInvert'});
+    if(code&&code.data){
+      // QR found — flash green, process, stop
+      flashSuccess();
+      stopCamera();
+      processQR(code.data.trim().toUpperCase());
+      return;
+    }
+  }
+  scanAnimFrame=requestAnimationFrame(scanLoop);
+}
+
+function flashSuccess(){
+  const box=document.getElementById('scannerBox');
+  box.style.outline='4px solid #6BAD9B';
+  setTimeout(()=>box.style.outline='none',600);
+}
+function manualScan(){
+  const id=document.getElementById('manualId').value.trim().toUpperCase();
+  if(!id){alert('Enter a User ID lah!');return;}
+  processQR(id);
+  document.getElementById('manualId').value='';
+}
+function processQR(id){
+  const resultEl=document.getElementById('scanResult');
+  resultEl.className='scan-result';
+  resultEl.style.display='block';
+  if(!VALID_IDS[id]){
+    // Invalid
+    resultEl.classList.add('error');
+    document.getElementById('resultIcon').textContent='❌';
+    document.getElementById('resultTitle').textContent='Invalid QR Code';
+    document.getElementById('resultSub').textContent='This QR code is not registered on Hidden Gems SG. Please ask the customer to show their QR again.';
+    showPopup('❌','Invalid QR Code','','This QR is not in our system. Ask the customer to open the Coins tab and show their QR code lah!');
+    return;
+  }
+  if(scannedToday.has(id)){
+    // Already scanned today
+    resultEl.classList.add('already');
+    document.getElementById('resultIcon').textContent='⚠️';
+    document.getElementById('resultTitle').textContent='Already Scanned Today!';
+    document.getElementById('resultSub').textContent=`User ${id} has already been scanned today. Each customer QR can only be scanned once per day. Try again tomorrow!`;
+    showPopup('⚠️','Already Scanned Today','','This customer\'s QR was already scanned today. The limit is once per day per customer. Come back tomorrow lah!');
+    addToLog(id,'dup');
+    return;
+  }
+  // Success!
+  scannedToday.add(id);
+  const coinsAwarded=[50,100,200][Math.floor(Math.random()*3)]; // random chest award
+  totalScans++;totalCoins+=coinsAwarded;
+  resultEl.classList.add('success');
+  document.getElementById('resultIcon').textContent='✅';
+  document.getElementById('resultTitle').textContent='Coins Awarded!';
+  document.getElementById('resultSub').textContent=`User ${id} has been awarded coins! A treasure chest will appear in their app now. Thank you for participating in Hidden Gems SG!`;
+  document.getElementById('statScans').textContent=totalScans;
+  document.getElementById('statCoins').textContent=totalCoins;
+  showPopup('✅','QR Scanned!','+coins 🪙',`Customer ${id} has been rewarded! Their chest will pop up in the app. Great job lah! 🎉`);
+  addToLog(id,'ok',coinsAwarded);
+}
+function addToLog(id,status,coins){
+  const now=new Date();
+  const time=now.toLocaleTimeString('en-SG',{hour:'2-digit',minute:'2-digit'});
+  scanLog.unshift({id,status,time,coins:coins||0});
+  const log=document.getElementById('scanLog');
+  log.innerHTML=scanLog.map(l=>`
+    <div class="log-item">
+      <div class="log-avatar">👤</div>
+      <div class="log-info">
+        <div class="log-id">${l.id}</div>
+        <div class="log-time">Today at ${l.time}</div>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:3px;">
+        <span class="log-badge ${l.status==='ok'?'badge-ok':'badge-dup'}">${l.status==='ok'?'✓ Awarded':'⚠ Duplicate'}</span>
+        ${l.status==='ok'?`<span class="log-coins">+${l.coins} 🪙</span>`:''}
+      </div>
+    </div>`).join('');
+}
+function showPopup(icon,title,coins,sub){
+  document.getElementById('popupIcon').textContent=icon;
+  document.getElementById('popupTitle').textContent=title;
+  document.getElementById('popupCoins').textContent=coins;
+  document.getElementById('popupSub').textContent=sub;
+  document.getElementById('scanPopup').classList.add('open');
+}
+function closePopup(){document.getElementById('scanPopup').classList.remove('open');}
+
+// ── POSTS ──
+let selectedType='Promotion';
+let pendingMedia=[]; // {url, type:'image'|'video', name}
+let lbItems=[], lbIdx=0;
+
+function selectType(el,type){
+  selectedType=type;
+  document.querySelectorAll('.tag-opt').forEach(t=>t.classList.remove('sel'));
+  el.classList.add('sel');
+}
+function updateCharCount(inputId,countId,max){
+  document.getElementById(countId).textContent=document.getElementById(inputId).value.length;
+}
+
+// ── MEDIA UPLOAD ──
+function handleFiles(files){addFiles(Array.from(files));}
+function handleDrop(e){
+  e.preventDefault();
+  document.getElementById('mediaZone').classList.remove('drag-over');
+  addFiles(Array.from(e.dataTransfer.files).filter(f=>f.type.startsWith('image/')||f.type.startsWith('video/')));
+}
+function addFiles(files){
+  const remaining=5-pendingMedia.length;
+  if(remaining<=0){alert('Maximum 5 files allowed per post lah!');return;}
+  const toAdd=files.slice(0,remaining);
+  toAdd.forEach(file=>{
+    if(file.size>20*1024*1024){alert(`${file.name} is too large! Max 20MB per file.`);return;}
+    const url=URL.createObjectURL(file);
+    const type=file.type.startsWith('video/')?'video':'image';
+    pendingMedia.push({url,type,name:file.name});
+  });
+  renderPreview();
+}
+function renderPreview(){
+  const wrap=document.getElementById('mediaPreview');
+  if(!pendingMedia.length){wrap.innerHTML='';return;}
+  wrap.innerHTML=pendingMedia.map((m,i)=>`
+    <div class="preview-item">
+      ${m.type==='video'
+        ?`<video src="${m.url}" muted playsinline style="width:100%;height:100%;object-fit:cover;"></video><div class="preview-type">▶ Video</div>`
+        :`<img src="${m.url}" alt="preview"/>`}
+      <button class="preview-remove" onclick="removeMedia(${i})">✕</button>
+    </div>`).join('')+
+    (pendingMedia.length<5?`<div class="preview-item" style="background:var(--cream);display:flex;align-items:center;justify-content:center;cursor:pointer;border:2px dashed var(--border);" onclick="document.getElementById('mediaInput').click()"><span style="font-size:1.4rem;color:var(--tan);">+</span></div>`:'');
+}
+function removeMedia(i){pendingMedia.splice(i,1);renderPreview();}
+
+function getBadgeClass(type){return{Promotion:'type-promo','New Product':'type-new',Event:'type-event',General:'type-general'}[type]||'type-general';}
+function getTypeEmoji(type){return{Promotion:'🏷️','New Product':'🆕',Event:'🎉',General:'📢'}[type]||'📢';}
+
+function submitPost(){
+  const title=document.getElementById('postTitle').value.trim();
+  const body=document.getElementById('postBody').value.trim();
+  const expiry=document.getElementById('postExpiry').value;
+  if(!title){alert('Add a title for your update lah!');return;}
+  if(!body){alert('Write something in the message lah!');return;}
+  posts.unshift({title,body,type:selectedType,expiry,time:'Just now',views:0,likes:0,media:[...pendingMedia]});
+  renderPosts();
+  // Reset form
+  document.getElementById('postTitle').value='';
+  document.getElementById('postBody').value='';
+  document.getElementById('postExpiry').value='';
+  document.getElementById('titleCount').textContent='0';
+  document.getElementById('bodyCount').textContent='0';
+  pendingMedia=[];renderPreview();
+  alert('✅ Update published! Your followers on Hidden Gems SG can now see it lah!');
+}
+
+function renderPosts(){
+  const feed=document.getElementById('postedFeed');
+  if(!posts.length){feed.innerHTML='<div style="text-align:center;padding:20px 0;font-size:.8rem;font-weight:700;color:var(--tan);">No updates posted yet.</div>';return;}
+  feed.innerHTML=posts.map((p,i)=>{
+    let mediaHtml='';
+    if(p.media&&p.media.length){
+      const show=p.media.slice(0,4);
+      const extra=p.media.length-4;
+      mediaHtml=`<div class="post-media-grid">`+
+        show.map((m,mi)=>m.type==='video'
+          ?`<div class="post-media-video" onclick="openLightbox(${i},${mi})">▶</div>`
+          :`<img class="post-media-thumb" src="${m.url}" onclick="openLightbox(${i},${mi})" style="cursor:pointer;" alt="post media"/>`
+        ).join('')+
+        (extra>0?`<div class="media-count-badge" onclick="openLightbox(${i},4)" style="cursor:pointer;">+${extra} more</div>`:'')+
+        `</div>`;
+    }
+    return `<div class="posted-update">
+      <button class="btn-delete" onclick="deletePost(${i})">🗑️</button>
+      <div class="update-header">
+        <span class="update-type-badge ${getBadgeClass(p.type)}">${getTypeEmoji(p.type)} ${p.type}</span>
+        <span class="update-time">${p.time}${p.expiry?' · Until '+p.expiry:''}</span>
+      </div>
+      <div class="update-title-txt">${p.title}</div>
+      <div class="update-body-txt">${p.body}</div>
+      ${mediaHtml}
+      <div class="update-stats">
+        <div class="stat-item">👁️ ${p.views} views</div>
+        <div class="stat-item">❤️ ${p.likes} likes</div>
+        ${p.media&&p.media.length?`<div class="stat-item">🖼️ ${p.media.length} ${p.media.length===1?'file':'files'}</div>`:''}
+        <div class="stat-item">📍 Bishan–AMK</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+function deletePost(i){if(!confirm('Delete this update?'))return;posts.splice(i,1);renderPosts();}
+
+// ── LIGHTBOX ──
+function openLightbox(postIdx,mediaIdx){
+  lbItems=posts[postIdx].media;lbIdx=mediaIdx;
+  renderLightboxItem();
+  document.getElementById('lightbox').classList.add('open');
+}
+function renderLightboxItem(){
+  if(!lbItems.length)return;
+  lbIdx=(lbIdx+lbItems.length)%lbItems.length;
+  const m=lbItems[lbIdx];
+  const content=m.type==='video'
+    ?`<video class="lightbox-media" src="${m.url}" controls autoplay playsinline></video>`
+    :`<img class="lightbox-media" src="${m.url}" alt="media"/>`;
+  document.getElementById('lbContent').innerHTML=content;
+  document.getElementById('lbCounter').textContent=`${lbIdx+1} / ${lbItems.length}`;
+  // hide nav if only 1 item
+  document.querySelector('.lightbox-nav').style.display=lbItems.length>1?'flex':'none';
+}
+function lbNav(dir){lbIdx+=dir;renderLightboxItem();}
+function closeLightbox(){
+  document.getElementById('lightbox').classList.remove('open');
+  document.getElementById('lbContent').innerHTML='';
+}
+document.addEventListener('keydown',e=>{
+  if(!document.getElementById('lightbox').classList.contains('open'))return;
+  if(e.key==='ArrowLeft')lbNav(-1);
+  if(e.key==='ArrowRight')lbNav(1);
+  if(e.key==='Escape')closeLightbox();
+});
+
+// ── FEEDBACK ──
+let fbRating2=0, recChoice2='';
+function fbRate(n){fbRating2=n;document.querySelectorAll('.fb-star').forEach((s,i)=>s.classList.toggle('on',i<n));}
+function setRec(v){
+  recChoice2=v;
+  ['yes','maybe','no'].forEach(k=>{const el=document.getElementById('rec'+k.charAt(0).toUpperCase()+k.slice(1));if(el)el.classList.toggle('sel',k===v);});
+}
+function submitFeedback(){
+  if(!fbRating2){alert('Give us a star rating first lah! ⭐');return;}
+  const text=document.getElementById('fbText').value.trim();
+  if(!text){alert('Tell us what you think — even a short message helps!');return;}
+  document.getElementById('fbForm').style.display='none';
+  document.getElementById('fbSubmitted').style.display='block';
+}
+</script>
+</body>
+</html>

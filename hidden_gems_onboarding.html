@@ -1,0 +1,1144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Hidden Gems SG</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap');
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{--cream:#FEF6EC;--brown:#5C3D2E;--tan:#9B7B5A;--orange:#D4845A;--teal:#6BAD9B;--gold:#F2C94C;--border:#EDD8C0;}
+body{font-family:'Nunito',sans-serif;background:var(--cream);color:var(--brown);min-height:100vh;overflow-x:hidden;}
+.tile-strip{height:7px;background:repeating-linear-gradient(90deg,#E8A87C 0 20px,#6BAD9B 20px 40px,#F2C94C 40px 60px,#C46B3A 60px 80px,#9B7FD4 80px 100px,#6BAD9B 100px 120px);}
+.screen{display:none;flex-direction:column;min-height:100vh;}.screen.active{display:flex;}
+.food-bg{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;pointer-events:none;}
+.food-row{position:absolute;display:flex;gap:48px;white-space:nowrap;opacity:0.11;}
+.food-row span{font-size:2rem;}
+.row1{top:8%;animation:scrollL 22s linear infinite;}.row2{top:22%;animation:scrollR 28s linear infinite;}
+.row3{top:38%;animation:scrollL 19s linear infinite;}.row4{top:54%;animation:scrollR 25s linear infinite;}
+.row5{top:70%;animation:scrollL 21s linear infinite;}.row6{top:84%;animation:scrollR 30s linear infinite;}
+@keyframes scrollL{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@keyframes scrollR{from{transform:translateX(-50%)}to{transform:translateX(0)}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+@keyframes pop{0%{transform:scale(0.5);opacity:0}70%{transform:scale(1.1)}100%{transform:scale(1);opacity:1}}
+
+/* ONBOARDING */
+.ob-wrap{position:relative;z-index:1;width:100%;max-width:400px;margin:auto;padding:1.3rem 1.1rem 1.8rem;text-align:center;background:rgba(255,249,240,0.94);border-radius:28px;border:2px solid var(--border);backdrop-filter:blur(2px);}
+.app-title{font-size:1.5rem;font-weight:800;color:var(--brown);margin-top:2px;}
+.app-sub{font-size:.82rem;color:var(--tan);margin-bottom:1rem;font-weight:600;}
+.bubble{background:#fff;border:2px solid var(--border);border-radius:18px;padding:.7rem 1rem;margin:0 auto 1rem;max-width:300px;font-size:.87rem;color:var(--brown);line-height:1.5;font-weight:700;position:relative;min-height:52px;display:flex;align-items:center;justify-content:center;}
+.bubble::after{content:'';position:absolute;top:-13px;left:50%;transform:translateX(-50%);border:6px solid transparent;border-bottom-color:var(--border);}
+.bubble::before{content:'';position:absolute;top:-10px;left:50%;transform:translateX(-50%);border:6px solid transparent;border-bottom-color:#fff;z-index:1;}
+.ob-dots{display:flex;justify-content:center;gap:7px;margin-bottom:1rem;}
+.ob-dot{width:8px;height:8px;border-radius:50%;background:var(--border);transition:all .3s;}
+.ob-dot.active{background:var(--orange);transform:scale(1.25);}.ob-dot.done{background:var(--teal);}
+.ob-step{display:none;animation:fadeUp .3s ease;}.ob-step.active{display:block;}
+.sec-title{font-size:.93rem;font-weight:700;color:var(--brown);margin-bottom:.75rem;}
+.chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:1rem;}
+.chip{background:#fff;border:2px solid var(--border);border-radius:20px;padding:5px 12px;font-size:.78rem;font-weight:700;color:#7A5C3E;cursor:pointer;user-select:none;}
+.chip.sel{background:#FFF0E4;border-color:var(--orange);color:#C46B3A;}
+.diet-chip{background:#fff;border:2px solid var(--border);border-radius:20px;padding:5px 12px;font-size:.78rem;font-weight:700;color:#7A5C3E;cursor:pointer;user-select:none;}
+.diet-chip.sel{background:#EFF8F5;border-color:var(--teal);color:#3D7A6B;}
+.hoods{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:1rem;}
+.hood{background:#fff;border:2px solid var(--border);border-radius:13px;padding:8px 6px;font-size:.77rem;font-weight:700;color:var(--brown);text-align:center;position:relative;}
+.hood-icon{font-size:1.2rem;display:block;margin-bottom:3px;}
+.hood.unlocked{cursor:pointer;}.hood.unlocked.sel{background:#EFF8F5;border-color:var(--teal);color:#3D7A6B;}
+.hood.locked{opacity:.4;cursor:not-allowed;}
+.soon-tag{position:absolute;top:-7px;right:5px;background:var(--gold);color:#7A5500;font-size:.58rem;font-weight:800;border-radius:7px;padding:2px 5px;}
+.btn{background:var(--orange);color:#fff;border:none;border-radius:22px;padding:11px 28px;font-size:.93rem;font-weight:800;cursor:pointer;width:100%;max-width:250px;font-family:'Nunito',sans-serif;transition:background .2s;}
+.btn:hover{background:#C07040;}.btn.green{background:#5AA88A;}.btn.green:hover{background:#4A9077;}
+.coin-badge{display:inline-flex;align-items:center;gap:6px;background:#FFF8E7;border:2px solid var(--gold);border-radius:13px;padding:5px 16px;font-size:.88rem;font-weight:800;color:#A07800;margin:.4rem 0 .9rem;}
+.final-anim{font-size:2.6rem;margin:.4rem 0 .2rem;}
+
+/* MAIN NAV */
+.nav{display:flex;align-items:center;justify-content:space-between;padding:9px 14px 7px;background:var(--cream);position:sticky;top:0;z-index:100;border-bottom:1.5px solid var(--border);}
+.nav-logo{font-size:1rem;font-weight:800;color:var(--brown);}
+.nav-coins{display:flex;align-items:center;gap:4px;background:#FFF8E7;border:2px solid var(--gold);border-radius:18px;padding:3px 10px;font-size:.8rem;font-weight:800;color:#A07800;cursor:pointer;}
+.nav-gemmy{width:30px;height:30px;cursor:pointer;}
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;z-index:100;background:#fff;border-top:2px solid var(--border);display:flex;justify-content:space-around;padding:7px 0 9px;}
+.bnav-btn{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:.58rem;font-weight:700;color:var(--tan);cursor:pointer;border:none;background:none;font-family:'Nunito',sans-serif;}
+.bnav-btn.active{color:var(--orange);}.bnav-icon{font-size:1.2rem;}
+.page{display:none;padding:12px 13px 95px;overflow-y:auto;}.page.active{display:block;}
+.sec-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px;}
+.sec-title2{font-size:.97rem;font-weight:800;color:var(--brown);}
+.sec-sub{font-size:.73rem;color:var(--tan);font-weight:600;}
+
+/* FILTERS */
+.filter-row{display:flex;gap:6px;overflow-x:auto;padding-bottom:5px;margin-bottom:11px;scrollbar-width:none;}
+.filter-row::-webkit-scrollbar{display:none;}
+.fchip{background:#fff;border:2px solid var(--border);border-radius:14px;padding:4px 11px;font-size:.73rem;font-weight:700;color:var(--tan);white-space:nowrap;cursor:pointer;flex-shrink:0;}
+.fchip.on{background:#FFF0E4;border-color:var(--orange);color:var(--orange);}
+
+/* SWIPE */
+.swipe-hint{display:flex;justify-content:space-between;font-size:.7rem;font-weight:700;color:var(--tan);margin-bottom:5px;padding:0 3px;}
+.hint-l{color:#E07070;}.hint-r{color:var(--teal);}
+.swipe-area{position:relative;height:370px;margin-bottom:16px;}
+.scard{position:absolute;top:0;left:0;right:0;background:#fff;border-radius:20px;border:2px solid var(--border);overflow:hidden;box-shadow:0 4px 14px rgba(180,130,90,.12);cursor:grab;user-select:none;touch-action:none;}
+.scard-img{width:100%;height:160px;display:flex;align-items:center;justify-content:center;font-size:4rem;background:#F5E6D0;}
+.scard-body{padding:10px 12px 7px;}
+.scard-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:3px;}
+.scard-name{font-size:.95rem;font-weight:800;color:var(--brown);}
+.scard-price{font-size:.77rem;font-weight:700;color:var(--tan);background:#FFF0E4;border-radius:7px;padding:2px 7px;}
+.scard-tags{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:5px;}
+.tag{font-size:.65rem;font-weight:700;border-radius:11px;padding:2px 7px;}
+.tag-use{background:#EFF8F5;color:#3D7A6B;}.tag-diet{background:#FFF0E4;color:#C46B3A;}.tag-vibe{background:#F3EFFE;color:#6B4AA0;}
+.scard-desc{font-size:.74rem;color:var(--tan);line-height:1.4;margin-bottom:5px;}
+.scard-loc{font-size:.7rem;color:var(--tan);font-weight:600;}
+.scard-actions{display:flex;gap:6px;padding:0 12px 10px;}
+.scard-btn{flex:1;border:none;border-radius:12px;padding:7px;font-size:.75rem;font-weight:800;cursor:pointer;font-family:'Nunito',sans-serif;}
+.btn-nope{background:#FFE8E8;color:#C05050;}.btn-like{background:#EFF8F5;color:#3D7A6B;}.btn-visit{background:var(--orange);color:#fff;flex:1.4;}
+.stamp{position:absolute;top:18px;border-radius:9px;padding:3px 11px;font-size:.92rem;font-weight:800;border:3px solid;opacity:0;pointer-events:none;}
+.stamp-l{left:12px;color:var(--teal);border-color:var(--teal);transform:rotate(-12deg);}
+.stamp-r{right:12px;color:#E07070;border-color:#E07070;transform:rotate(12deg);}
+
+/* TRENDING */
+.trending-row{display:flex;gap:9px;overflow-x:auto;padding-bottom:5px;margin-bottom:14px;scrollbar-width:none;}
+.trending-row::-webkit-scrollbar{display:none;}
+.tcard{flex-shrink:0;width:115px;background:#fff;border-radius:14px;border:2px solid var(--border);overflow:hidden;cursor:pointer;}
+.tcard-img{width:100%;height:72px;display:flex;align-items:center;justify-content:center;font-size:2.4rem;background:#F5E6D0;}
+.tcard-body{padding:6px 7px 7px;}
+.tcard-name{font-size:.68rem;font-weight:800;color:var(--brown);margin-bottom:1px;}
+.tcard-sub{font-size:.6rem;color:var(--tan);font-weight:600;}
+
+/* VISITED */
+.vcard{background:#fff;border-radius:13px;border:2px solid var(--border);padding:8px 11px;display:flex;align-items:center;gap:9px;margin-bottom:7px;}
+.vcard-name{font-size:.8rem;font-weight:800;color:var(--brown);}
+.vcard-sub{font-size:.67rem;color:var(--tan);font-weight:600;}
+.gem-badge{background:var(--gold);color:#7A5500;border-radius:9px;padding:3px 7px;font-size:.67rem;font-weight:800;}
+
+/* COMMUNITY */
+.community-box{background:#fff;border-radius:18px;border:2px solid var(--border);padding:12px;margin-bottom:14px;}
+.tip-post{border-bottom:1.5px solid var(--border);padding-bottom:9px;margin-bottom:9px;}
+.tip-post:last-child{border-bottom:none;margin-bottom:0;padding-bottom:0;}
+.tip-header{display:flex;align-items:center;gap:8px;margin-bottom:4px;}
+.tip-avatar{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.82rem;font-weight:800;color:#fff;flex-shrink:0;}
+.tip-user{font-size:.76rem;font-weight:800;color:var(--brown);}
+.tip-place{font-size:.65rem;color:var(--tan);font-weight:600;}
+.tip-text{font-size:.75rem;color:var(--brown);line-height:1.5;margin-bottom:5px;}
+.tip-actions{display:flex;gap:10px;}
+.tip-action{font-size:.67rem;font-weight:700;color:var(--tan);cursor:pointer;background:none;border:none;font-family:'Nunito',sans-serif;}
+.tip-action.liked{color:var(--orange);}
+.post-form{background:var(--cream);border-radius:13px;padding:9px;margin-bottom:9px;}
+.post-input{width:100%;border:2px solid var(--border);border-radius:11px;padding:7px 9px;font-size:.78rem;font-family:'Nunito',sans-serif;color:var(--brown);resize:none;outline:none;background:#fff;margin-bottom:6px;}
+.post-input:focus{border-color:var(--orange);}
+.post-row{display:flex;gap:6px;align-items:center;}
+.name-input{flex:1;border:2px solid var(--border);border-radius:11px;padding:6px 9px;font-size:.76rem;font-family:'Nunito',sans-serif;color:var(--brown);outline:none;background:#fff;}
+.name-input:focus{border-color:var(--teal);}
+.btn-post{background:var(--orange);color:#fff;border:none;border-radius:11px;padding:6px 13px;font-size:.74rem;font-weight:800;cursor:pointer;font-family:'Nunito',sans-serif;}
+
+/* FEEDBACK */
+.feedback-box{background:#fff;border-radius:18px;border:2px solid var(--border);padding:12px;margin-bottom:8px;}
+.stars{display:flex;gap:5px;justify-content:center;margin:6px 0 8px;font-size:1.45rem;cursor:pointer;}
+.star{opacity:.3;transition:opacity .15s;}.star.on{opacity:1;}
+.fb-input{width:100%;border:2px solid var(--border);border-radius:13px;padding:8px 10px;font-size:.78rem;font-family:'Nunito',sans-serif;color:var(--brown);resize:none;outline:none;background:var(--cream);margin-bottom:8px;}
+.fb-input:focus{border-color:var(--orange);}
+.btn-sm{background:var(--orange);color:#fff;border:none;border-radius:13px;padding:7px 18px;font-size:.78rem;font-weight:800;cursor:pointer;font-family:'Nunito',sans-serif;margin-right:5px;}
+.btn-sm.teal{background:var(--teal);}
+
+/* ══ HUNT PAGE ══ */
+#page-hunt{padding:0 0 95px;}
+.hunt-header{padding:12px 13px 8px;}
+.hunt-progress{display:flex;gap:6px;align-items:center;margin-bottom:10px;}
+.prog-step{flex:1;height:6px;border-radius:4px;background:var(--border);transition:background .4s;}
+.prog-step.done{background:var(--teal);}.prog-step.active{background:var(--orange);}
+/* SVG Treasure map */
+#huntMapWrap{width:100%;background:#F5E6C8;border-bottom:3px solid #C8A870;position:relative;overflow:visible;}
+#huntMapWrap svg{width:100%;display:block;}
+/* Gemmy mascot on map */
+.map-gemmy{animation:bounce 1.4s ease-in-out infinite;}
+/* Speech bubble on map */
+.map-speech{font-family:'Nunito',sans-serif;font-size:7px;font-weight:700;fill:var(--brown);}
+/* Hunt stop cards */
+.hunt-stops{padding:10px 13px 0;}
+.stop-card{background:#fff;border-radius:16px;border:2px solid var(--border);padding:11px 13px;display:flex;align-items:center;gap:11px;margin-bottom:8px;transition:border-color .3s;}
+.stop-card.visited{border-color:var(--teal);background:#F0FAF6;}
+.stop-card.locked{opacity:.5;}
+.stop-card.diamond{border-color:var(--gold);background:#FFFBEA;}
+.stop-icon{font-size:1.9rem;position:relative;}
+.stop-check{position:absolute;bottom:-4px;right:-4px;background:var(--teal);color:#fff;border-radius:50%;width:16px;height:16px;font-size:.6rem;display:flex;align-items:center;justify-content:center;}
+.stop-name{font-size:.84rem;font-weight:800;color:var(--brown);}
+.stop-sub{font-size:.7rem;color:var(--tan);font-weight:600;}
+.stop-status{font-size:.68rem;font-weight:800;border-radius:10px;padding:3px 8px;white-space:nowrap;}
+.status-done{background:#EFF8F5;color:#3D7A6B;}
+.status-next{background:#FFF0E4;color:var(--orange);}
+.status-locked{background:var(--border);color:var(--tan);}
+.status-diamond{background:#FFF8E7;color:#A07800;}
+.btn-visit-stop{background:var(--orange);color:#fff;border:none;border-radius:12px;padding:7px 12px;font-size:.73rem;font-weight:800;cursor:pointer;font-family:'Nunito',sans-serif;}
+.btn-visit-stop:disabled{background:var(--border);color:var(--tan);cursor:not-allowed;}
+.hunt-complete-banner{background:linear-gradient(135deg,#FFF8E7,#FEF0D4);border:2px solid var(--gold);border-radius:18px;padding:14px;margin:10px 13px;text-align:center;}
+
+/* COINS / QR */
+.piggy-wrap{text-align:center;margin:8px 0 12px;}
+.coin-balance{font-size:1.9rem;font-weight:800;color:var(--brown);margin:3px 0 1px;}
+.coin-lbl{font-size:.8rem;color:var(--tan);font-weight:600;margin-bottom:12px;}
+.qr-section{background:#fff;border-radius:20px;border:2px solid var(--border);padding:13px;margin-bottom:12px;text-align:center;}
+.qr-title{font-size:.88rem;font-weight:800;margin-bottom:3px;}
+.qr-sub{font-size:.7rem;color:var(--tan);font-weight:600;margin-bottom:10px;line-height:1.5;}
+.qr-wrap{display:inline-block;background:#fff;border:3px solid var(--brown);border-radius:13px;padding:9px;margin-bottom:8px;cursor:pointer;}
+.qr-id{font-size:.7rem;font-weight:800;color:var(--tan);margin-bottom:7px;}
+.btn-qr{background:var(--teal);color:#fff;border:none;border-radius:13px;padding:7px 18px;font-size:.78rem;font-weight:800;cursor:pointer;font-family:'Nunito',sans-serif;}
+.vouchers{display:flex;flex-direction:column;gap:8px;}
+.voucher{background:#fff;border-radius:13px;border:2px dashed var(--border);padding:10px 12px;display:flex;align-items:center;gap:9px;}
+.v-icon{font-size:1.6rem;}.v-title{font-size:.82rem;font-weight:800;color:var(--brown);}.v-cost{font-size:.7rem;color:var(--tan);font-weight:600;}
+.btn-rv{background:var(--orange);color:#fff;border:none;border-radius:11px;padding:6px 10px;font-size:.7rem;font-weight:800;cursor:pointer;font-family:'Nunito',sans-serif;}
+.btn-rv:disabled{background:var(--border);color:var(--tan);cursor:not-allowed;}
+
+/* UPDATES */
+.updates-feed{display:flex;flex-direction:column;gap:10px;}
+.update-card{background:#fff;border-radius:16px;border:2px solid var(--border);padding:11px 12px;position:relative;}
+.update-card.new-notif{border-color:var(--orange);}
+.update-biz{display:flex;align-items:center;gap:8px;margin-bottom:6px;}
+.biz-avatar{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0;}
+.biz-name{font-size:.8rem;font-weight:800;color:var(--brown);}
+.biz-time{font-size:.63rem;color:var(--tan);font-weight:600;}
+.update-img{width:100%;height:85px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:2.4rem;margin-bottom:6px;}
+.update-title{font-size:.83rem;font-weight:800;color:var(--brown);margin-bottom:2px;}
+.update-text{font-size:.75rem;color:var(--tan);line-height:1.5;margin-bottom:6px;}
+.update-actions{display:flex;gap:7px;}
+.upd-btn{border:2px solid var(--border);background:#fff;border-radius:11px;padding:5px 11px;font-size:.7rem;font-weight:800;cursor:pointer;font-family:'Nunito',sans-serif;color:var(--brown);}
+.upd-btn.primary{background:var(--orange);color:#fff;border-color:var(--orange);}
+.follow-badge{position:absolute;top:10px;right:12px;font-size:.6rem;font-weight:800;color:var(--teal);cursor:pointer;}
+.notif-dot{width:7px;height:7px;border-radius:50%;background:var(--orange);display:inline-block;margin-right:3px;}
+.followed-row{display:flex;gap:7px;overflow-x:auto;padding-bottom:5px;margin-bottom:8px;scrollbar-width:none;}
+.followed-row::-webkit-scrollbar{display:none;}
+.follow-pill{flex-shrink:0;display:flex;align-items:center;gap:4px;background:#fff;border:2px solid var(--border);border-radius:15px;padding:3px 9px;font-size:.7rem;font-weight:700;color:var(--brown);cursor:pointer;}
+.follow-pill.active{border-color:var(--orange);background:#FFF0E4;color:var(--orange);}
+
+/* MAP */
+.map-toggle{display:flex;gap:7px;padding:8px 13px 5px;}
+.map-tab{flex:1;border:2px solid var(--border);border-radius:13px;padding:6px;font-size:.75rem;font-weight:800;cursor:pointer;font-family:'Nunito',sans-serif;background:#fff;color:var(--tan);}
+.map-tab.on{background:var(--orange);color:#fff;border-color:var(--orange);}
+#dirMapWrap{width:100%;height:280px;background:#F5E6C8;overflow:hidden;}
+#dirMapWrap svg{width:100%;height:100%;}
+#leafletMap{width:100%;height:280px;display:none;filter:sepia(22%) saturate(82%);}
+.map-list-wrap{padding:8px 13px;}
+.map-card{background:#fff;border-radius:13px;border:2px solid var(--border);padding:10px 11px;display:flex;align-items:center;gap:8px;cursor:pointer;margin-bottom:7px;}
+.mc-icon{font-size:1.55rem;}.mc-name{font-size:.82rem;font-weight:800;color:var(--brown);}.mc-dist{font-size:.68rem;color:var(--tan);font-weight:600;}
+.btn-dir{background:var(--teal);color:#fff;border:none;border-radius:11px;padding:6px 9px;font-size:.7rem;font-weight:800;cursor:pointer;font-family:'Nunito',sans-serif;}
+
+/* MODALS */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(80,50,30,.5);z-index:200;align-items:flex-end;justify-content:center;}
+.modal-overlay.open{display:flex;}
+.modal-sheet{background:#fff;border-radius:26px 26px 0 0;width:100%;max-width:480px;padding:16px 15px 28px;max-height:88vh;overflow-y:auto;}
+.modal-handle{width:38px;height:4px;background:var(--border);border-radius:4px;margin:0 auto 11px;}
+.m-img{width:100%;height:135px;border-radius:13px;background:#F5E6D0;display:flex;align-items:center;justify-content:center;font-size:3.8rem;margin-bottom:8px;}
+.m-name{font-size:1.1rem;font-weight:800;margin-bottom:3px;}
+.m-tags{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px;}
+.m-sec{font-size:.78rem;font-weight:800;color:var(--brown);margin:6px 0 3px;}
+.m-desc{font-size:.77rem;color:var(--tan);line-height:1.5;margin-bottom:5px;}
+.m-menu{display:flex;flex-direction:column;gap:4px;margin-bottom:6px;}
+.m-item{display:flex;justify-content:space-between;font-size:.74rem;background:var(--cream);border-radius:9px;padding:5px 8px;}
+.m-item span:last-child{font-weight:700;color:var(--orange);}
+.m-use{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:10px;}
+.use-badge{background:#EFF8F5;border-radius:10px;padding:4px 9px;font-size:.71rem;font-weight:700;color:#3D7A6B;}
+.m-footer{display:flex;gap:7px;}
+.mfbtn{flex:1;border:none;border-radius:13px;padding:10px;font-size:.8rem;font-weight:800;cursor:pointer;font-family:'Nunito',sans-serif;}
+.mfbtn-close{background:#F0E4D8;color:var(--brown);}.mfbtn-go{background:var(--orange);color:#fff;}.mfbtn-dir{background:var(--teal);color:#fff;}
+
+/* CHEST POPUP */
+.chest-pop{display:none;position:fixed;inset:0;z-index:300;background:rgba(80,50,30,.65);align-items:center;justify-content:center;}
+.chest-pop.open{display:flex;}
+.chest-box{background:#fff;border-radius:24px;padding:24px 20px;text-align:center;max-width:300px;width:92%;animation:pop .4s ease;}
+.chest-title-txt{font-size:1rem;font-weight:800;color:var(--brown);margin-bottom:3px;}
+.chest-sub-txt{font-size:.75rem;color:var(--tan);font-weight:600;margin-bottom:14px;}
+.chest-svg-wrap{cursor:pointer;display:inline-block;margin-bottom:10px;}
+.chest-svg-wrap:hover svg{transform:scale(1.06);}
+.rarity-row{display:flex;justify-content:center;gap:4px;flex-wrap:wrap;margin-bottom:12px;}
+.rp{font-size:.62rem;font-weight:700;border-radius:10px;padding:2px 7px;}
+.r1{background:#FFF0E4;color:#C46B3A;}.r2{background:#EFF8F5;color:#3D7A6B;}.r3{background:#F3EFFE;color:#6B4AA0;}.r4{background:#FFF8E7;color:#A07800;}
+.btn-open-chest{background:var(--gold);color:#7A5500;border:none;border-radius:14px;padding:10px 24px;font-size:.88rem;font-weight:800;cursor:pointer;font-family:'Nunito',sans-serif;}
+.btn-close-chest{background:#F0E4D8;color:var(--brown);border:none;border-radius:14px;padding:9px 20px;font-size:.82rem;font-weight:800;cursor:pointer;font-family:'Nunito',sans-serif;margin-top:8px;}
+
+/* REWARD */
+.reward-pop{display:none;position:fixed;inset:0;z-index:400;background:rgba(80,50,30,.7);align-items:center;justify-content:center;}
+.reward-pop.open{display:flex;}
+.reward-box{background:#fff;border-radius:22px;padding:24px 20px;text-align:center;max-width:280px;width:90%;animation:pop .4s ease;}
+.r-emoji{font-size:2.8rem;display:block;margin-bottom:5px;}
+.r-coins{font-size:1.8rem;font-weight:800;color:var(--brown);margin-bottom:3px;}
+.r-msg{font-size:.78rem;color:var(--tan);font-weight:600;margin-bottom:12px;line-height:1.5;}
+.btn-ok{background:var(--orange);color:#fff;border:none;border-radius:13px;padding:9px 26px;font-size:.84rem;font-weight:800;cursor:pointer;font-family:'Nunito',sans-serif;}
+
+/* DIR MODAL */
+.dir-sheet{background:#fff;border-radius:26px 26px 0 0;width:100%;max-width:480px;padding:16px 15px 26px;}
+.dir-name{font-size:.95rem;font-weight:800;margin-bottom:8px;}
+.dir-opt{display:flex;align-items:center;gap:9px;background:var(--cream);border-radius:13px;padding:9px 11px;margin-bottom:6px;}
+.dir-mode{font-size:.8rem;font-weight:700;}.dir-detail{font-size:.68rem;color:var(--tan);font-weight:600;}
+.btn-nav{background:var(--orange);color:#fff;border:none;border-radius:11px;padding:6px 11px;font-size:.71rem;font-weight:800;cursor:pointer;font-family:'Nunito',sans-serif;margin-left:auto;}
+.btn-dir-close{width:100%;background:#F0E4D8;color:var(--brown);border:none;border-radius:13px;padding:10px;font-size:.82rem;font-weight:800;cursor:pointer;font-family:'Nunito',sans-serif;margin-top:3px;}
+
+/* QR MODAL */
+.qr-modal-sheet{background:#fff;border-radius:26px 26px 0 0;width:100%;max-width:380px;padding:18px 16px 30px;text-align:center;}
+.qr-full{display:inline-block;background:#fff;border:4px solid var(--brown);border-radius:14px;padding:12px;margin:8px 0;}
+
+.quip{position:fixed;top:50px;left:10px;background:#fff;border:2px solid var(--border);border-radius:12px;padding:6px 10px;font-size:.72rem;font-weight:700;color:var(--brown);z-index:999;max-width:160px;box-shadow:0 2px 8px rgba(0,0,0,.1);pointer-events:none;animation:fadeUp .3s ease;}
+</style>
+</head>
+<body>
+
+<!-- FOOD BG -->
+<div class="food-bg" id="foodBg">
+  <div class="food-row row1"><span>🍜</span><span>🥞</span><span>🦀</span><span>🍵</span><span>🥚</span><span>🍱</span><span>🍜</span><span>🥞</span><span>🦀</span><span>🍵</span><span>🥚</span><span>🍱</span><span>🍜</span><span>🥞</span><span>🦀</span><span>🍵</span><span>🥚</span><span>🍱</span></div>
+  <div class="food-row row2"><span>🍛</span><span>🧆</span><span>🍢</span><span>🥗</span><span>🍤</span><span>🫙</span><span>🍛</span><span>🧆</span><span>🍢</span><span>🥗</span><span>🍤</span><span>🫙</span><span>🍛</span><span>🧆</span><span>🍢</span><span>🥗</span><span>🍤</span><span>🫙</span></div>
+  <div class="food-row row3"><span>🫖</span><span>🍚</span><span>🥩</span><span>🧇</span><span>🍧</span><span>🥟</span><span>🫖</span><span>🍚</span><span>🥩</span><span>🧇</span><span>🍧</span><span>🥟</span><span>🫖</span><span>🍚</span><span>🥩</span><span>🧇</span><span>🍧</span><span>🥟</span></div>
+  <div class="food-row row4"><span>🥐</span><span>🍳</span><span>🫔</span><span>🍲</span><span>🥜</span><span>🍮</span><span>🥐</span><span>🍳</span><span>🫔</span><span>🍲</span><span>🥜</span><span>🍮</span><span>🥐</span><span>🍳</span><span>🫔</span><span>🍲</span><span>🥜</span><span>🍮</span></div>
+  <div class="food-row row5"><span>🥠</span><span>🍙</span><span>🥫</span><span>🍘</span><span>🫒</span><span>🍥</span><span>🥠</span><span>🍙</span><span>🥫</span><span>🍘</span><span>🫒</span><span>🍥</span><span>🥠</span><span>🍙</span><span>🥫</span><span>🍘</span><span>🫒</span><span>🍥</span></div>
+  <div class="food-row row6"><span>🍦</span><span>🧋</span><span>🫕</span><span>🥘</span><span>🍠</span><span>🌮</span><span>🍦</span><span>🧋</span><span>🫕</span><span>🥘</span><span>🍠</span><span>🌮</span><span>🍦</span><span>🧋</span><span>🫕</span><span>🥘</span><span>🍠</span><span>🌮</span></div>
+</div>
+
+<!-- ══ ONBOARDING ══ -->
+<div class="screen active" id="onboarding" style="align-items:center;justify-content:center;padding:18px 14px;">
+  <div class="tile-strip" style="position:fixed;top:0;left:0;right:0;z-index:10;"></div>
+  <div class="ob-wrap">
+    <div style="display:inline-block;cursor:pointer;" onclick="bounceMascot()">
+      <svg id="mascot" width="98" height="130" viewBox="0 0 110 145" xmlns="http://www.w3.org/2000/svg">
+        <line x1="28" y1="88" x2="10" y2="72" stroke="#C46B3A" stroke-width="3.5" stroke-linecap="round"/>
+        <circle cx="10" cy="72" r="4.5" fill="#FBBF99"/>
+        <line x1="82" y1="88" x2="100" y2="72" stroke="#C46B3A" stroke-width="3.5" stroke-linecap="round"/>
+        <circle cx="100" cy="72" r="4.5" fill="#FBBF99"/>
+        <line x1="42" y1="108" x2="30" y2="130" stroke="#C46B3A" stroke-width="3.5" stroke-linecap="round"/>
+        <ellipse cx="27" cy="134" rx="7" ry="4" fill="#C46B3A"/>
+        <line x1="68" y1="108" x2="80" y2="130" stroke="#C46B3A" stroke-width="3.5" stroke-linecap="round"/>
+        <ellipse cx="83" cy="134" rx="7" ry="4" fill="#C46B3A"/>
+        <rect x="22" y="90" width="66" height="22" rx="9" fill="#F0D8A0"/>
+        <ellipse cx="55" cy="112" rx="33" ry="8" fill="#E8CC8A"/>
+        <circle cx="38" cy="100" r="2" fill="#DFC07A" opacity=".7"/><circle cx="55" cy="100" r="2" fill="#DFC07A" opacity=".7"/><circle cx="72" cy="100" r="2" fill="#DFC07A" opacity=".7"/>
+        <path d="M24 90 Q22 50 55 34 Q88 50 86 90 Z" fill="#FBBF99"/>
+        <ellipse cx="55" cy="90" rx="31" ry="7.5" fill="#F9A880"/>
+        <ellipse cx="55" cy="78" rx="26" ry="6" fill="#FBBF99"/>
+        <ellipse cx="55" cy="44" rx="10" ry="8" fill="#F9A880"/>
+        <ellipse cx="55" cy="39" rx="6" ry="5" fill="#FBBF99"/>
+        <path d="M43 68 Q47 63 51 68" stroke="#5C3D2E" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        <path d="M59 68 Q63 63 67 68" stroke="#5C3D2E" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        <ellipse cx="37" cy="73" rx="5" ry="3" fill="#F4A0A0" opacity=".5"/>
+        <ellipse cx="73" cy="73" rx="5" ry="3" fill="#F4A0A0" opacity=".5"/>
+        <path d="M45 76 Q55 84 65 76" stroke="#5C3D2E" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <div class="app-title">Hidden Gems SG</div>
+    <div class="app-sub">Uncover Singapore's tastiest secrets 🗺️</div>
+    <div class="ob-dots"><div class="ob-dot active" id="d0"></div><div class="ob-dot" id="d1"></div><div class="ob-dot" id="d2"></div><div class="ob-dot" id="d3"></div></div>
+    <div class="bubble" id="bubble">Eh hello! I'm Gemmy~ Ready to jalan jalan and find shiok food together? 🥢</div>
+    <div class="ob-step active" id="obs0"><button class="btn" onclick="obGo(1)">Let's go lah! →</button></div>
+    <div class="ob-step" id="obs1">
+      <div class="sec-title">What kind of food you like?</div>
+      <div class="chips">
+        <span class="chip" onclick="this.classList.toggle('sel')">🍜 Hawker Classics</span><span class="chip" onclick="this.classList.toggle('sel')">🌺 Peranakan</span>
+        <span class="chip" onclick="this.classList.toggle('sel')">🍛 Indian</span><span class="chip" onclick="this.classList.toggle('sel')">🥩 Malay BBQ</span>
+        <span class="chip" onclick="this.classList.toggle('sel')">☕ Kopitiam</span><span class="chip" onclick="this.classList.toggle('sel')">🦀 Seafood</span>
+        <span class="chip" onclick="this.classList.toggle('sel')">🍱 Japanese</span><span class="chip" onclick="this.classList.toggle('sel')">🍝 Western</span>
+        <span class="chip" onclick="this.classList.toggle('sel')">🧋 Cafes</span><span class="chip" onclick="this.classList.toggle('sel')">🥟 Dim Sum</span>
+        <span class="chip" onclick="this.classList.toggle('sel')">🌮 Fusion</span><span class="chip" onclick="this.classList.toggle('sel')">🍰 Desserts</span>
+      </div>
+      <button class="btn" onclick="obGo(2)">Next →</button>
+    </div>
+    <div class="ob-step" id="obs2">
+      <div class="sec-title">Got any dietary needs?</div>
+      <div class="chips">
+        <span class="diet-chip" onclick="this.classList.toggle('sel')">✅ Halal</span><span class="diet-chip" onclick="this.classList.toggle('sel')">🥦 Vegetarian</span>
+        <span class="diet-chip" onclick="this.classList.toggle('sel')">🌱 Vegan</span><span class="diet-chip" onclick="this.classList.toggle('sel')">🚫 No Pork</span>
+        <span class="diet-chip" onclick="this.classList.toggle('sel')">🐄 No Beef</span><span class="diet-chip" onclick="this.classList.toggle('sel')">🥜 Nut-free</span>
+        <span class="diet-chip" onclick="this.classList.toggle('sel')">🌾 Gluten-free</span><span class="diet-chip" onclick="this.classList.toggle('sel')">🥛 Dairy-free</span>
+        <span class="diet-chip" onclick="this.classList.toggle('sel')">😋 No restrictions!</span>
+      </div>
+      <button class="btn" onclick="obGo(3)">Next →</button>
+    </div>
+    <div class="ob-step" id="obs3">
+      <div class="sec-title">Where you want to explore?</div>
+      <div class="hoods">
+        <div class="hood unlocked" onclick="this.classList.toggle('sel')"><span class="hood-icon">🌳</span>Bishan–Ang Mo Kio</div>
+        <div class="hood locked"><div class="soon-tag">Coming soon</div><span class="hood-icon">🏥</span>Toa Payoh</div>
+        <div class="hood locked"><div class="soon-tag">Coming soon</div><span class="hood-icon">🌸</span>Serangoon</div>
+        <div class="hood locked"><div class="soon-tag">Coming soon</div><span class="hood-icon">🏡</span>Hougang</div>
+        <div class="hood locked"><div class="soon-tag">Coming soon</div><span class="hood-icon">🌊</span>Punggol</div>
+        <div class="hood locked"><div class="soon-tag">Coming soon</div><span class="hood-icon">🌴</span>Clementi</div>
+        <div class="hood locked"><div class="soon-tag">Coming soon</div><span class="hood-icon">🎡</span>Jurong</div>
+        <div class="hood locked"><div class="soon-tag">Coming soon</div><span class="hood-icon">🌆</span>Tampines</div>
+      </div>
+      <button class="btn green" onclick="obGo(4)">Start hunting! 🔍</button>
+    </div>
+    <div class="ob-step" id="obs4">
+      <div class="final-anim">🪙✨</div>
+      <div class="coin-badge">🪙 +50 Starter Coins!</div>
+      <p style="font-size:.82rem;color:var(--tan);font-weight:700;margin-bottom:.9rem;line-height:1.6;">Your treasure map is ready lah!<br>Let's go find Bishan–AMK's hidden gems~</p>
+      <button class="btn green" onclick="launchApp()">Open my map →</button>
+    </div>
+  </div>
+  <div class="tile-strip" style="position:fixed;bottom:0;left:0;right:0;z-index:10;"></div>
+</div>
+
+<!-- ══ MAIN APP ══ -->
+<div class="screen" id="mainApp">
+  <div class="tile-strip"></div>
+  <div class="nav">
+    <svg class="nav-gemmy" viewBox="0 0 60 75" xmlns="http://www.w3.org/2000/svg" onclick="gemSpeak()">
+      <line x1="15" y1="46" x2="4" y2="36" stroke="#C46B3A" stroke-width="2.5" stroke-linecap="round"/><circle cx="4" cy="36" r="3" fill="#FBBF99"/>
+      <line x1="45" y1="46" x2="56" y2="36" stroke="#C46B3A" stroke-width="2.5" stroke-linecap="round"/><circle cx="56" cy="36" r="3" fill="#FBBF99"/>
+      <line x1="23" y1="58" x2="16" y2="70" stroke="#C46B3A" stroke-width="2.5" stroke-linecap="round"/><ellipse cx="14" cy="72" rx="5" ry="3" fill="#C46B3A"/>
+      <line x1="37" y1="58" x2="44" y2="70" stroke="#C46B3A" stroke-width="2.5" stroke-linecap="round"/><ellipse cx="46" cy="72" rx="5" ry="3" fill="#C46B3A"/>
+      <rect x="12" y="46" width="36" height="14" rx="6" fill="#F0D8A0"/><ellipse cx="30" cy="60" rx="18" ry="5" fill="#E8CC8A"/>
+      <path d="M13 46 Q12 22 30 16 Q48 22 47 46 Z" fill="#FBBF99"/>
+      <ellipse cx="30" cy="46" rx="17" ry="5" fill="#F9A880"/><ellipse cx="30" cy="39" rx="14" ry="4" fill="#FBBF99"/>
+      <ellipse cx="30" cy="20" rx="6" ry="5" fill="#F9A880"/>
+      <path d="M23 34 Q27 30 31 34" stroke="#5C3D2E" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+      <path d="M29 34 Q33 30 37 34" stroke="#5C3D2E" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+      <ellipse cx="19" cy="38" rx="3.5" ry="2" fill="#F4A0A0" opacity=".5"/><ellipse cx="41" cy="38" rx="3.5" ry="2" fill="#F4A0A0" opacity=".5"/>
+      <path d="M24 41 Q30 46 36 41" stroke="#5C3D2E" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+    </svg>
+    <div class="nav-logo">Hidden Gems SG 🍬</div>
+    <div class="nav-coins" onclick="showPage('coins')">🪙 <span id="coinDisplay">50</span></div>
+  </div>
+
+  <!-- HOME -->
+  <div class="page active" id="page-home">
+    <div class="filter-row">
+      <span class="fchip" onclick="toggleFilter(this,'$')">$ Budget</span>
+      <span class="fchip" onclick="toggleFilter(this,'$$')">$$ Mid-range</span>
+      <span class="fchip" onclick="toggleFilter(this,'$$$')">$$$ Premium</span>
+      <span class="fchip" onclick="toggleFilter(this,'Halal')">✅ Halal</span>
+      <span class="fchip" onclick="toggleFilter(this,'Vegetarian')">🥦 Vegetarian</span>
+      <span class="fchip" onclick="toggleFilter(this,'Dessert')">🍧 Desserts</span>
+      <span class="fchip" onclick="toggleFilter(this,'Studying')">💻 Studying</span>
+      <span class="fchip" onclick="toggleFilter(this,'Team Bonding')">👥 Team Bonding</span>
+      <span class="fchip" onclick="toggleFilter(this,'Wheelchair')">♿ Accessible</span>
+    </div>
+    <div class="sec-head" style="margin-bottom:4px;"><div><div class="sec-title2">Today's Picks ✨</div><div class="sec-sub">Swipe right to save · Left to skip</div></div></div>
+    <div class="swipe-hint"><span class="hint-l">✕ Not interested</span><span class="hint-r">♡ Save for later</span></div>
+    <div class="swipe-area" id="swipeArea"></div>
+    <div class="sec-head"><div class="sec-title2">🔥 Trending in Bishan–AMK</div></div>
+    <div class="trending-row" id="trendingRow"></div>
+    <div class="sec-head"><div class="sec-title2">🗺️ Your Gem Trail</div></div>
+    <div class="vcard"><div style="font-size:1.6rem;">🍧</div><div style="flex:1"><div class="vcard-name">Xiang Taiwanese Dessert</div><div class="vcard-sub">Visited 2 days ago</div></div><span class="gem-badge">🪙 +100</span></div>
+    <div class="vcard" style="margin-bottom:14px;"><div style="font-size:1.6rem;">☕</div><div style="flex:1"><div class="vcard-name">Meadowbrewsg</div><div class="vcard-sub">Visited last week</div></div><span class="gem-badge">🪙 +50</span></div>
+    <div class="sec-head"><div class="sec-title2">💬 Community Corner</div><div class="sec-sub">Real talk from gem hunters</div></div>
+    <div class="community-box">
+      <div class="post-form">
+        <textarea class="post-input" id="postText" rows="2" placeholder="Share a tip about a hidden gem you visited!"></textarea>
+        <div class="post-row">
+          <input class="name-input" id="postName" placeholder="Username (or blank for Anonymous)" maxlength="20"/>
+          <button class="btn-post" onclick="submitPost()">Post 📝</button>
+        </div>
+      </div>
+      <div id="communityFeed"></div>
+    </div>
+    <div class="sec-head"><div class="sec-title2">💌 Rate the App</div></div>
+    <div class="feedback-box">
+      <div style="font-size:.78rem;font-weight:700;color:var(--brown);margin-bottom:1px;">How's your Hidden Gems experience?</div>
+      <div style="font-size:.68rem;color:var(--tan);font-weight:600;">Your feedback helps us improve!</div>
+      <div class="stars"><span class="star" onclick="rateStar(1)">⭐</span><span class="star" onclick="rateStar(2)">⭐</span><span class="star" onclick="rateStar(3)">⭐</span><span class="star" onclick="rateStar(4)">⭐</span><span class="star" onclick="rateStar(5)">⭐</span></div>
+      <textarea class="fb-input" id="fbText" rows="2" placeholder="What do you love? What can be better?"></textarea>
+      <button class="btn-sm" onclick="submitFeedback()">Send 📨</button>
+      <button class="btn-sm teal" onclick="document.getElementById('fbText').value=''">Clear</button>
+    </div>
+  </div>
+
+  <!-- HUNT PAGE -->
+  <div class="page" id="page-hunt">
+    <div class="hunt-header">
+      <div class="sec-head" style="margin-bottom:6px;">
+        <div><div class="sec-title2">🗺️ Let's Hunt!</div><div class="sec-sub" id="huntSubtitle">Visit all stops to unlock the treasure</div></div>
+      </div>
+      <div class="hunt-progress" id="huntProgress"></div>
+    </div>
+    <div id="huntMapWrap"></div>
+    <div class="hunt-stops" id="huntStops"></div>
+    <div id="huntCompleteBanner" style="display:none;">
+      <div class="hunt-complete-banner">
+        <div style="font-size:2rem;margin-bottom:6px;">💎🎉</div>
+        <div style="font-size:.92rem;font-weight:800;color:var(--brown);margin-bottom:4px;">Map Completed! Shiok lah!</div>
+        <div style="font-size:.76rem;color:var(--tan);font-weight:600;margin-bottom:12px;">A new treasure map is waiting for you~</div>
+        <button style="background:var(--orange);color:#fff;border:none;border-radius:14px;padding:10px 24px;font-size:.85rem;font-weight:800;cursor:pointer;font-family:'Nunito',sans-serif;" onclick="newHuntMap()">Get New Map 🗺️</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- COINS -->
+  <div class="page" id="page-coins">
+    <div class="piggy-wrap">
+      <svg width="108" height="100" viewBox="0 0 120 110" xmlns="http://www.w3.org/2000/svg" style="cursor:pointer;transition:transform .2s;" onclick="this.style.transform='scale(1.1)';setTimeout(()=>this.style.transform='',280)">
+        <ellipse cx="58" cy="62" rx="38" ry="34" fill="#FFBDD0"/>
+        <rect x="30" y="88" width="14" height="16" rx="6" fill="#FF9AB5"/><rect x="48" y="90" width="14" height="14" rx="6" fill="#FF9AB5"/>
+        <rect x="66" y="90" width="14" height="14" rx="6" fill="#FF9AB5"/><rect x="80" y="88" width="14" height="16" rx="6" fill="#FF9AB5"/>
+        <path d="M96 58 Q108 52 104 44 Q100 36 108 32" stroke="#FF9AB5" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <ellipse cx="34" cy="38" rx="10" ry="12" fill="#FF9AB5" transform="rotate(-15,34,38)"/>
+        <ellipse cx="34" cy="38" rx="6" ry="8" fill="#FFBDD0" transform="rotate(-15,34,38)"/>
+        <ellipse cx="38" cy="50" rx="24" ry="22" fill="#FFBDD0"/>
+        <ellipse cx="32" cy="58" rx="10" ry="7" fill="#FF9AB5"/>
+        <circle cx="29" cy="58" r="2.5" fill="#E07090" opacity=".6"/><circle cx="35" cy="58" r="2.5" fill="#E07090" opacity=".6"/>
+        <ellipse cx="33" cy="46" rx="4" ry="4.5" fill="#5C3D2E"/><circle cx="34.5" cy="44.5" r="1.5" fill="#fff"/>
+        <ellipse cx="22" cy="53" rx="5" ry="3" fill="#F4A0A0" opacity=".5"/>
+        <rect x="52" y="30" width="18" height="4" rx="2" fill="#E07090" opacity=".6"/>
+        <circle cx="61" cy="22" r="9" fill="#F2C94C"/>
+        <text x="61" y="26" text-anchor="middle" font-size="9" font-weight="800" fill="#A07800" font-family="Nunito,sans-serif">$</text>
+      </svg>
+      <div class="coin-balance">🪙 <span id="balanceDisplay">50</span></div>
+      <div class="coin-lbl">Gold Coins collected</div>
+    </div>
+    <div class="qr-section">
+      <div class="qr-title">📱 Your Personal QR Code</div>
+      <div class="qr-sub">Show this to the cashier at any partner restaurant.<br>They'll scan it to award your coins — then your chest will appear!</div>
+      <div class="qr-wrap" onclick="showQRModal()"><svg width="110" height="110" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg"><rect width="120" height="120" fill="#fff"/><rect x="8" y="8" width="30" height="30" rx="3" fill="#5C3D2E"/><rect x="12" y="12" width="22" height="22" rx="2" fill="#fff"/><rect x="16" y="16" width="14" height="14" rx="1" fill="#5C3D2E"/><rect x="82" y="8" width="30" height="30" rx="3" fill="#5C3D2E"/><rect x="86" y="12" width="22" height="22" rx="2" fill="#fff"/><rect x="90" y="16" width="14" height="14" rx="1" fill="#5C3D2E"/><rect x="8" y="82" width="30" height="30" rx="3" fill="#5C3D2E"/><rect x="12" y="86" width="22" height="22" rx="2" fill="#fff"/><rect x="16" y="90" width="14" height="14" rx="1" fill="#5C3D2E"/><rect x="46" y="8" width="6" height="6" fill="#5C3D2E"/><rect x="56" y="8" width="6" height="6" fill="#5C3D2E"/><rect x="66" y="8" width="6" height="6" fill="#5C3D2E"/><rect x="46" y="18" width="6" height="6" fill="#5C3D2E"/><rect x="66" y="18" width="6" height="6" fill="#5C3D2E"/><rect x="46" y="28" width="6" height="6" fill="#5C3D2E"/><rect x="56" y="28" width="6" height="6" fill="#5C3D2E"/><rect x="8" y="46" width="6" height="6" fill="#5C3D2E"/><rect x="18" y="46" width="6" height="6" fill="#5C3D2E"/><rect x="28" y="46" width="6" height="6" fill="#5C3D2E"/><rect x="8" y="56" width="6" height="6" fill="#5C3D2E"/><rect x="28" y="56" width="6" height="6" fill="#5C3D2E"/><rect x="8" y="66" width="6" height="6" fill="#5C3D2E"/><rect x="18" y="66" width="6" height="6" fill="#5C3D2E"/><rect x="46" y="46" width="6" height="6" fill="#5C3D2E"/><rect x="56" y="46" width="6" height="6" fill="#5C3D2E"/><rect x="66" y="46" width="6" height="6" fill="#5C3D2E"/><rect x="76" y="46" width="6" height="6" fill="#5C3D2E"/><rect x="46" y="56" width="6" height="6" fill="#5C3D2E"/><rect x="76" y="56" width="6" height="6" fill="#5C3D2E"/><rect x="56" y="66" width="6" height="6" fill="#5C3D2E"/><rect x="66" y="66" width="6" height="6" fill="#5C3D2E"/><rect x="86" y="46" width="6" height="6" fill="#5C3D2E"/><rect x="96" y="46" width="6" height="6" fill="#5C3D2E"/><rect x="106" y="46" width="6" height="6" fill="#5C3D2E"/><rect x="86" y="56" width="6" height="6" fill="#5C3D2E"/><rect x="106" y="56" width="6" height="6" fill="#5C3D2E"/><rect x="96" y="66" width="6" height="6" fill="#5C3D2E"/><rect x="46" y="76" width="6" height="6" fill="#5C3D2E"/><rect x="66" y="76" width="6" height="6" fill="#5C3D2E"/><rect x="76" y="76" width="6" height="6" fill="#5C3D2E"/><rect x="56" y="86" width="6" height="6" fill="#5C3D2E"/><rect x="76" y="86" width="6" height="6" fill="#5C3D2E"/><rect x="86" y="86" width="6" height="6" fill="#5C3D2E"/><rect x="96" y="86" width="6" height="6" fill="#5C3D2E"/><rect x="46" y="96" width="6" height="6" fill="#5C3D2E"/><rect x="56" y="96" width="6" height="6" fill="#5C3D2E"/><rect x="86" y="96" width="6" height="6" fill="#5C3D2E"/><rect x="106" y="96" width="6" height="6" fill="#5C3D2E"/><rect x="46" y="106" width="6" height="6" fill="#5C3D2E"/><rect x="66" y="106" width="6" height="6" fill="#5C3D2E"/><rect x="76" y="106" width="6" height="6" fill="#5C3D2E"/><rect x="96" y="106" width="6" height="6" fill="#5C3D2E"/><circle cx="60" cy="60" r="10" fill="#FEF6EC"/><text x="60" y="64" text-anchor="middle" font-size="12">🍬</text></svg></div>
+      <div class="qr-id">User ID: HG-2024-AMK-0042</div>
+      <button class="btn-qr" onclick="showQRModal()">🔍 Enlarge QR Code</button>
+    </div>
+    <div style="background:#FFF8E7;border:2px solid var(--gold);border-radius:14px;padding:10px 12px;margin-bottom:12px;font-size:.76rem;font-weight:700;color:#7A5500;text-align:center;line-height:1.6;">
+      💡 After the business scans your QR, a treasure chest will pop up for you to open and collect your coins!
+    </div>
+    <div class="sec-head"><div class="sec-title2">Redeem Vouchers 🎟️</div></div>
+    <div class="vouchers">
+      <div class="voucher"><div class="v-icon">🏪</div><div style="flex:1"><div class="v-title">$5 NTUC FairPrice Voucher</div><div class="v-cost">🪙 1,000 coins</div></div><button class="btn-rv" id="vb1" onclick="redeemV(1000,'$5 NTUC Voucher')" disabled>Redeem</button></div>
+      <div class="voucher"><div class="v-icon">🍜</div><div style="flex:1"><div class="v-title">20% Off Partner Restaurants</div><div class="v-cost">🪙 1,000 coins</div></div><button class="btn-rv" id="vb2" onclick="redeemV(1000,'20% Off Voucher')" disabled>Redeem</button></div>
+      <div class="voucher"><div class="v-icon">🥘</div><div style="flex:1"><div class="v-title">30% Off Partner Restaurants</div><div class="v-cost">🪙 1,000 coins</div></div><button class="btn-rv" id="vb3" onclick="redeemV(1000,'30% Off Voucher')" disabled>Redeem</button></div>
+    </div>
+  </div>
+
+  <!-- UPDATES -->
+  <div class="page" id="page-updates">
+    <div style="padding:10px 13px 0;">
+      <div class="sec-head" style="margin-bottom:6px;"><div class="sec-title2">📣 Business Updates</div><div class="sec-sub">From places you follow</div></div>
+      <div class="followed-row" id="followedRow"></div>
+    </div>
+    <div style="padding:0 13px;"><div class="updates-feed" id="updatesFeed"></div></div>
+  </div>
+
+  <!-- MAP / DIRECTIONS -->
+  <div class="page" id="page-map" style="padding:0 0 95px;">
+    <div style="padding:10px 13px 0;">
+      <div class="sec-head" style="margin-bottom:5px;"><div class="sec-title2">📍 Bishan – Ang Mo Kio</div><div class="sec-sub">Tap a place for directions</div></div>
+      <div class="map-toggle"><button class="map-tab on" id="tab-dir" onclick="switchMap('dir')">🗺️ Area Map</button><button class="map-tab" id="tab-live" onclick="switchMap('live')">📡 Live Map</button></div>
+    </div>
+    <div id="dirMapWrap">
+      <svg viewBox="0 0 360 260" xmlns="http://www.w3.org/2000/svg">
+        <defs><radialGradient id="vig2" cx="50%" cy="50%" r="70%"><stop offset="0%" stop-color="#F5E6C8" stop-opacity="0"/><stop offset="100%" stop-color="#C8A870" stop-opacity="0.3"/></radialGradient></defs>
+        <rect width="360" height="260" fill="#E8F4F0"/><rect width="360" height="260" fill="url(#vig2)"/>
+        <!-- Roads -->
+        <rect x="0" y="118" width="360" height="14" fill="#fff" opacity=".6"/>
+        <rect x="160" y="0" width="16" height="260" fill="#fff" opacity=".6"/>
+        <rect x="60" y="0" width="10" height="260" fill="#fff" opacity=".45"/>
+        <rect x="280" y="0" width="10" height="260" fill="#fff" opacity=".45"/>
+        <rect x="0" y="60" width="360" height="9" fill="#fff" opacity=".35"/>
+        <rect x="0" y="190" width="360" height="9" fill="#fff" opacity=".35"/>
+        <text x="180" y="14" text-anchor="middle" font-size="9" fill="#8B6940" font-weight="800" font-family="Nunito,sans-serif" opacity=".6">Bishan – Ang Mo Kio</text>
+        <!-- Pins -->
+        <g onclick="openDetail(0);event.stopPropagation()" style="cursor:pointer;"><circle cx="105" cy="125" r="13" fill="#F2C94C" stroke="#C46B3A" stroke-width="1.8"/><text x="105" y="130" text-anchor="middle" font-size="13">☕</text><text x="105" y="146" text-anchor="middle" font-size="7" fill="#5C3D2E" font-weight="bold" font-family="Nunito,sans-serif">Meadowbrewsg</text></g>
+        <g onclick="openDetail(3);event.stopPropagation()" style="cursor:pointer;"><circle cx="230" cy="100" r="13" fill="#F2C94C" stroke="#C46B3A" stroke-width="1.8"/><text x="230" y="105" text-anchor="middle" font-size="13">🍦</text><text x="230" y="120" text-anchor="middle" font-size="7" fill="#5C3D2E" font-weight="bold" font-family="Nunito,sans-serif">Villa Creamery</text></g>
+        <g onclick="openDetail(4);event.stopPropagation()" style="cursor:pointer;"><circle cx="75" cy="180" r="13" fill="#F2C94C" stroke="#C46B3A" stroke-width="1.8"/><text x="75" y="185" text-anchor="middle" font-size="13">🍧</text><text x="75" y="200" text-anchor="middle" font-size="7" fill="#5C3D2E" font-weight="bold" font-family="Nunito,sans-serif">Xiang</text></g>
+        <g onclick="openDetail(5);event.stopPropagation()" style="cursor:pointer;"><circle cx="290" cy="170" r="13" fill="#F2C94C" stroke="#C46B3A" stroke-width="1.8"/><text x="290" y="175" text-anchor="middle" font-size="13">🌿</text><text x="290" y="190" text-anchor="middle" font-size="7" fill="#5C3D2E" font-weight="bold" font-family="Nunito,sans-serif">Zen Cafe</text></g>
+        <!-- You are here -->
+        <circle cx="168" cy="200" r="8" fill="#D4845A" opacity=".25"/><circle cx="168" cy="200" r="5" fill="#D4845A"/><circle cx="168" cy="200" r="2" fill="#fff"/>
+        <text x="168" y="218" text-anchor="middle" font-size="6.5" fill="#5C3D2E" font-weight="bold" font-family="Nunito,sans-serif">You are here</text>
+        <!-- Compass -->
+        <g transform="translate(330,18)"><circle cx="0" cy="0" r="12" fill="#F5E6C8" stroke="#C8A870" stroke-width="1.5"/><polygon points="0,-9 2.5,-3 0,-4 -2.5,-3" fill="#C46B3A"/><polygon points="0,9 2.5,3 0,4 -2.5,3" fill="#8B6940"/><text x="0" y="-11" text-anchor="middle" font-size="5" fill="#C46B3A" font-weight="800" font-family="sans-serif">N</text></g>
+      </svg>
+    </div>
+    <div id="leafletMap"></div>
+    <div class="map-list-wrap">
+      <div class="sec-head"><div class="sec-title2">Neighbourhood Gems 🗺️</div></div>
+      <div id="mapList"></div>
+    </div>
+  </div>
+
+  <div class="bottom-nav">
+    <button class="bnav-btn active" id="bnav-home" onclick="showPage('home')"><span class="bnav-icon">🏠</span>Home</button>
+    <button class="bnav-btn" id="bnav-hunt" onclick="showPage('hunt')"><span class="bnav-icon">🗺️</span>Let's Hunt</button>
+    <button class="bnav-btn" id="bnav-coins" onclick="showPage('coins')"><span class="bnav-icon">🪙</span>Coins</button>
+    <button class="bnav-btn" id="bnav-updates" onclick="showPage('updates')"><span class="bnav-icon">📣</span>Updates</button>
+    <button class="bnav-btn" id="bnav-map" onclick="showPage('map')"><span class="bnav-icon">📍</span>Explore</button>
+  </div>
+</div>
+
+<!-- Detail Modal -->
+<div class="modal-overlay" id="detailModal" onclick="closeModal()">
+  <div class="modal-sheet" onclick="event.stopPropagation()">
+    <div class="modal-handle"></div>
+    <div class="m-img" id="mImg"></div><div class="m-name" id="mName"></div>
+    <div class="m-tags" id="mTags"></div>
+    <div class="m-sec">✏️ About</div><div class="m-desc" id="mDesc"></div>
+    <div class="m-sec">🍽️ Menu Highlights</div><div class="m-menu" id="mMenu"></div>
+    <div class="m-sec">✅ Good for</div><div class="m-use" id="mUse"></div>
+    <div class="m-footer">
+      <button class="mfbtn mfbtn-close" onclick="closeModal()">Close</button>
+      <button class="mfbtn mfbtn-dir" onclick="dirFromDetail()">Directions 🗺️</button>
+      <button class="mfbtn mfbtn-go" onclick="goNowFromDetail()">I'm going! →</button>
+    </div>
+  </div>
+</div>
+
+<!-- Chest Popup -->
+<div class="chest-pop" id="chestPop">
+  <div class="chest-box">
+    <div class="chest-title-txt" id="chestTitle">🎉 QR Scanned!</div>
+    <div class="chest-sub-txt" id="chestSubtxt">Open your treasure chest to collect your coins~</div>
+    <div class="chest-svg-wrap" onclick="openChestNow()">
+      <svg width="100" height="84" viewBox="0 0 90 76" xmlns="http://www.w3.org/2000/svg" id="chestSvg" style="transition:transform .2s;">
+        <rect x="5" y="36" width="80" height="36" rx="8" fill="#C46B3A"/><rect x="5" y="36" width="80" height="36" rx="8" fill="none" stroke="#A0501A" stroke-width="2"/>
+        <line x1="25" y1="36" x2="25" y2="72" stroke="#A0501A" stroke-width="1.5" opacity=".5"/><line x1="45" y1="36" x2="45" y2="72" stroke="#A0501A" stroke-width="1.5" opacity=".5"/><line x1="65" y1="36" x2="65" y2="72" stroke="#A0501A" stroke-width="1.5" opacity=".5"/>
+        <rect x="5" y="8" width="80" height="32" rx="8" fill="#E8943A"/><rect x="5" y="8" width="80" height="32" rx="8" fill="none" stroke="#A0501A" stroke-width="2"/>
+        <rect x="5" y="34" width="80" height="6" rx="2" fill="#F2C94C"/>
+        <rect x="35" y="30" width="20" height="14" rx="4" fill="#F2C94C"/>
+        <path d="M39 30 Q39 22 45 22 Q51 22 51 30" stroke="#E8943A" stroke-width="2.5" fill="none"/>
+        <circle cx="45" cy="37" r="3" fill="#C46B3A"/>
+        <circle cx="12" cy="15" r="3" fill="#F2C94C"/><circle cx="78" cy="15" r="3" fill="#F2C94C"/><circle cx="12" cy="65" r="3" fill="#F2C94C"/><circle cx="78" cy="65" r="3" fill="#F2C94C"/>
+      </svg>
+    </div>
+    <div class="rarity-row"><span class="rp r1">🪙 50</span><span class="rp r2">🪙 100</span><span class="rp r3">🪙 200</span><span class="rp r4">🪙 500</span></div>
+    <button class="btn-open-chest" onclick="openChestNow()">Open Chest! 🎁</button><br>
+    <button class="btn-close-chest" onclick="document.getElementById('chestPop').classList.remove('open')">Maybe later</button>
+  </div>
+</div>
+
+<!-- Reward Popup -->
+<div class="reward-pop" id="rewardPop">
+  <div class="reward-box">
+    <span class="r-emoji" id="rEmoji">🎉</span>
+    <div class="r-coins" id="rCoins">+50 🪙</div>
+    <div class="r-msg" id="rMsg"></div>
+    <button class="btn-ok" onclick="document.getElementById('rewardPop').classList.remove('open');updateVBtns()">Shiok! ✓</button>
+  </div>
+</div>
+
+<!-- Dir Modal -->
+<div class="modal-overlay" id="dirModal" onclick="closeDir()">
+  <div class="dir-sheet" onclick="event.stopPropagation()">
+    <div class="modal-handle"></div>
+    <div class="dir-name" id="dirName"></div>
+    <div id="dirOptions"></div>
+    <button class="btn-dir-close" onclick="closeDir()">Close</button>
+  </div>
+</div>
+
+<!-- QR Modal -->
+<div class="modal-overlay" id="qrModal" onclick="document.getElementById('qrModal').classList.remove('open')">
+  <div class="qr-modal-sheet" onclick="event.stopPropagation()">
+    <div class="modal-handle"></div>
+    <div style="font-size:.98rem;font-weight:800;margin-bottom:3px;">Your Gem Hunter QR</div>
+    <div style="font-size:.73rem;color:var(--tan);font-weight:600;margin-bottom:8px;">Show to staff at partner restaurants to earn coins!</div>
+    <div class="qr-full"><svg width="170" height="170" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg"><rect width="120" height="120" fill="#fff"/><rect x="8" y="8" width="30" height="30" rx="3" fill="#5C3D2E"/><rect x="12" y="12" width="22" height="22" rx="2" fill="#fff"/><rect x="16" y="16" width="14" height="14" rx="1" fill="#5C3D2E"/><rect x="82" y="8" width="30" height="30" rx="3" fill="#5C3D2E"/><rect x="86" y="12" width="22" height="22" rx="2" fill="#fff"/><rect x="90" y="16" width="14" height="14" rx="1" fill="#5C3D2E"/><rect x="8" y="82" width="30" height="30" rx="3" fill="#5C3D2E"/><rect x="12" y="86" width="22" height="22" rx="2" fill="#fff"/><rect x="16" y="90" width="14" height="14" rx="1" fill="#5C3D2E"/><rect x="46" y="8" width="6" height="6" fill="#5C3D2E"/><rect x="56" y="8" width="6" height="6" fill="#5C3D2E"/><rect x="66" y="8" width="6" height="6" fill="#5C3D2E"/><rect x="46" y="18" width="6" height="6" fill="#5C3D2E"/><rect x="66" y="18" width="6" height="6" fill="#5C3D2E"/><rect x="46" y="28" width="6" height="6" fill="#5C3D2E"/><rect x="56" y="28" width="6" height="6" fill="#5C3D2E"/><rect x="8" y="46" width="6" height="6" fill="#5C3D2E"/><rect x="18" y="46" width="6" height="6" fill="#5C3D2E"/><rect x="28" y="46" width="6" height="6" fill="#5C3D2E"/><rect x="8" y="56" width="6" height="6" fill="#5C3D2E"/><rect x="28" y="56" width="6" height="6" fill="#5C3D2E"/><rect x="8" y="66" width="6" height="6" fill="#5C3D2E"/><rect x="18" y="66" width="6" height="6" fill="#5C3D2E"/><rect x="46" y="46" width="6" height="6" fill="#5C3D2E"/><rect x="56" y="46" width="6" height="6" fill="#5C3D2E"/><rect x="66" y="46" width="6" height="6" fill="#5C3D2E"/><rect x="76" y="46" width="6" height="6" fill="#5C3D2E"/><rect x="46" y="56" width="6" height="6" fill="#5C3D2E"/><rect x="76" y="56" width="6" height="6" fill="#5C3D2E"/><rect x="56" y="66" width="6" height="6" fill="#5C3D2E"/><rect x="66" y="66" width="6" height="6" fill="#5C3D2E"/><rect x="86" y="46" width="6" height="6" fill="#5C3D2E"/><rect x="96" y="46" width="6" height="6" fill="#5C3D2E"/><rect x="106" y="46" width="6" height="6" fill="#5C3D2E"/><rect x="86" y="56" width="6" height="6" fill="#5C3D2E"/><rect x="106" y="56" width="6" height="6" fill="#5C3D2E"/><rect x="96" y="66" width="6" height="6" fill="#5C3D2E"/><rect x="46" y="76" width="6" height="6" fill="#5C3D2E"/><rect x="66" y="76" width="6" height="6" fill="#5C3D2E"/><rect x="76" y="76" width="6" height="6" fill="#5C3D2E"/><rect x="56" y="86" width="6" height="6" fill="#5C3D2E"/><rect x="76" y="86" width="6" height="6" fill="#5C3D2E"/><rect x="86" y="86" width="6" height="6" fill="#5C3D2E"/><rect x="96" y="86" width="6" height="6" fill="#5C3D2E"/><rect x="46" y="96" width="6" height="6" fill="#5C3D2E"/><rect x="56" y="96" width="6" height="6" fill="#5C3D2E"/><rect x="86" y="96" width="6" height="6" fill="#5C3D2E"/><rect x="106" y="96" width="6" height="6" fill="#5C3D2E"/><rect x="46" y="106" width="6" height="6" fill="#5C3D2E"/><rect x="66" y="106" width="6" height="6" fill="#5C3D2E"/><rect x="76" y="106" width="6" height="6" fill="#5C3D2E"/><rect x="96" y="106" width="6" height="6" fill="#5C3D2E"/><circle cx="60" cy="60" r="10" fill="#FEF6EC"/><text x="60" y="64" text-anchor="middle" font-size="12">🍬</text></svg></div>
+    <div style="font-size:.72rem;font-weight:800;color:var(--tan);margin-bottom:12px;">User ID: HG-2024-AMK-0042</div>
+    <button style="background:#F0E4D8;color:var(--brown);border:none;border-radius:13px;padding:9px 24px;font-size:.82rem;font-weight:800;cursor:pointer;font-family:'Nunito',sans-serif;" onclick="document.getElementById('qrModal').classList.remove('open')">Close</button>
+  </div>
+</div>
+
+<script>
+// ── PLACES ──
+const PLACES=[
+  {id:0,emoji:'☕',name:'Meadowbrewsg',price:'$$',addr:'6 Ang Mo Kio St 53, #01-03, S569205',mapsAddr:'6+Ang+Mo+Kio+Street+53,+%2301-03,+Singapore+569205',
+   tags:[{t:'Café',c:'vibe'},{t:'Studying',c:'use'},{t:'Matcha',c:'vibe'},{t:'Wheelchair',c:'diet'}],
+   desc:'A sleek minimalist café in AMK with floor-to-ceiling windows and a stunning neighbourhood view. Known for specialty matcha and coffee — very shiok for study sessions!',
+   menu:[['Iced Matcha Latte','$7.50'],['Flat White','$6.00'],['Cortado','$5.50'],['Seasonal Drinks','From $6']],
+   use:['💻 Studying','📸 Content creation','♿ Accessible','👥 Dates'],filters:['$$','Studying','Wheelchair'],lat:1.3640,lng:103.8490},
+  {id:1,emoji:'🌿',name:'Zen Cafe',price:'$$',addr:'Bishan–AMK area',mapsAddr:'Zen+Cafe+Singapore+Bishan',
+   tags:[{t:'Café',c:'vibe'},{t:'Vegetarian',c:'diet'},{t:'Zen Vibes',c:'vibe'}],
+   desc:'A peaceful, plant-filled café with a calming Japanese-inspired interior. Great for solo work, quiet dates or just zoning out with a good cup of tea.',
+   menu:[['Matcha Hojicha Latte','$7.00'],['Avocado Toast','$12.00'],['Zen Bento Set','$14.00'],['Yuzu Cheesecake','$8.00']],
+   use:['🌿 Solo time','💻 Studying','🍵 Tea lover'],filters:['$$','Studying','Vegetarian'],lat:1.3555,lng:103.8465},
+  {id:2,emoji:'🌺',name:'Peranakan Table',price:'$$$',addr:'Jalan Ampas, #01-05, AMK',mapsAddr:'Jalan+Ampas,+Singapore',
+   tags:[{t:'Peranakan',c:'vibe'},{t:'Team Bonding',c:'use'},{t:'Must-try',c:'use'}],
+   desc:'A cosy family-run Nyonya restaurant serving authentic Peranakan home-cooking. Small, heartfelt and full of character!',
+   menu:[['Ayam Buah Keluak','$18'],['Laksa','$12'],['Kueh Pie Tee (6pcs)','$14'],['Pulut Hitam','$6']],
+   use:['🎉 Team bonding','🎂 Special occasions','🍽️ Group dining'],filters:['$$$','Team Bonding'],lat:1.3320,lng:103.8400},
+  {id:3,emoji:'🍦',name:'Villa Creamery',price:'$$',addr:'Bishan–AMK area',mapsAddr:'Villa+Creamery+Singapore',
+   tags:[{t:'Desserts',c:'vibe'},{t:'Ice Cream',c:'use'},{t:'Instagrammable',c:'vibe'}],
+   desc:'A charming neighbourhood dessert spot famous for handcrafted artisanal ice cream in unique local flavours. Perfect for a sweet treat after a meal!',
+   menu:[['Single Scoop','$4.50'],['Double Scoop','$7.50'],['Ice Cream Sandwich','$6.00'],['Affogato','$8.00']],
+   use:['🍦 Dessert run','📸 Content creation','👫 Dates'],filters:['$$','Dessert'],lat:1.3580,lng:103.8420},
+  {id:4,emoji:'🍧',name:'Xiang Taiwanese Dessert',price:'$',addr:'Bishan–AMK area',mapsAddr:'Xiang+Taiwanese+Dessert+Singapore+Ang+Mo+Kio',
+   tags:[{t:'Taiwanese',c:'vibe'},{t:'Desserts',c:'use'},{t:'Affordable',c:'vibe'}],
+   desc:'A cosy neighbourhood spot serving authentic Taiwanese desserts and savoury bites. Their shaved ice and grass jelly drinks are must-tries — very refreshing sia!',
+   menu:[['Aiyu Jelly Drink','$3.50'],['Shaved Ice (Baobing)','$5.00'],['Oyster Mee Sua','$6.00'],['Braised Pork Rice','$5.50']],
+   use:['🍧 Sweet fix','🏃 Quick meal','👨‍👩‍👧 Family'],filters:['$','Dessert'],lat:1.3612,lng:103.8380},
+  {id:5,emoji:'☕',name:'Meadowbrewsg (Branch)',price:'$$',addr:'6 Ang Mo Kio St 53, #01-03',mapsAddr:'6+Ang+Mo+Kio+Street+53,+Singapore',
+   tags:[{t:'Café',c:'vibe'},{t:'Matcha',c:'vibe'}],
+   desc:'Second visit unlocks special seasonal menu items only available to returning Gem Hunters!',
+   menu:[['Secret Matcha','$8.00'],['Gem Hunter Toast','$9.00']],
+   use:['💻 Studying','🌟 Returning gem hunters'],filters:['$$'],lat:1.3640,lng:103.8490}
+];
+
+// ── HUNT DATA ──
+// Map configs — each has 3 "required" stops + 1 "diamond" unlock stop
+const HUNT_MAPS=[
+  {stops:[0,1,3],diamond:{id:4,bonus:'1000'},speechBubbles:["Eh let's go!","Shiok place!","Almost there~"]},
+  {stops:[1,3,4],diamond:{id:0,bonus:'2x'},speechBubbles:["Wah so good!","Going hunting!","Last one lah!"]},
+  {stops:[3,4,1],diamond:{id:2,bonus:'1000'},speechBubbles:["Let's eat!","Jia you!","Almost done~"]}
+];
+
+// SVG positions for each place on the hunt map
+const HUNT_POS={
+  0:{x:80,y:90},1:{x:190,y:70},2:{x:300,y:140},3:{x:130,y:180},4:{x:250,y:190},5:{x:210,y:130}
+};
+const DIAMOND_POS={x:290,y:85};
+
+let huntMapIdx=0,huntVisited=[],huntComplete=false;
+
+const BAD_WORDS=['fuck','shit','ass','bitch','damn','crap','idiot','stupid','hate','kill'];
+const RARITIES=[
+  {coins:50,msg:"Eh not bad lah! Keep hunting!",emoji:"🪙",w:60},
+  {coins:100,msg:"Wah steady! 100 coins!",emoji:"✨",w:25},
+  {coins:200,msg:"Shiok ah! Very lucky today!",emoji:"🌟",w:12},
+  {coins:500,msg:"WAAAH ultra rare sia!",emoji:"🎊",w:3}
+];
+const DIRS={
+  'Meadowbrewsg':{addr:'6+Ang+Mo+Kio+Street+53,+%2301-03,+Singapore+569205',opts:[{icon:'🚇',mode:'MRT',detail:'Ang Mo Kio MRT (NS Line), exit B',gm:'transit'},{icon:'🚌',mode:'Bus',detail:'Bus 265 or 268',gm:'transit'},{icon:'🚶',mode:'Walk',detail:'Walk via Ang Mo Kio St 53',gm:'walking'},{icon:'🚗',mode:'Drive',detail:'Via Ang Mo Kio Ave 3',gm:'driving'}]},
+  'Zen Cafe':{addr:'Zen+Cafe+Singapore+Bishan',opts:[{icon:'🚇',mode:'MRT',detail:'Bishan MRT (CC/NS Line)',gm:'transit'},{icon:'🚗',mode:'Drive',detail:'Via Bishan Rd',gm:'driving'}]},
+  'Peranakan Table':{addr:'Jalan+Ampas,+Singapore',opts:[{icon:'🚇',mode:'MRT',detail:'Novena MRT (NS Line)',gm:'transit'},{icon:'🚗',mode:'Drive',detail:'Via Thomson Rd',gm:'driving'}]},
+  'Villa Creamery':{addr:'Villa+Creamery+Singapore',opts:[{icon:'🚇',mode:'MRT',detail:'Ang Mo Kio MRT (NS Line)',gm:'transit'},{icon:'🚗',mode:'Drive',detail:'Via AMK area',gm:'driving'}]},
+  'Xiang Taiwanese Dessert':{addr:'Xiang+Taiwanese+Dessert+Singapore+Ang+Mo+Kio',opts:[{icon:'🚇',mode:'MRT',detail:'Ang Mo Kio MRT (NS Line)',gm:'transit'},{icon:'🚗',mode:'Drive',detail:'Via AMK Ave',gm:'driving'}]}
+};
+const BIZ_UPDATES=[
+  {biz:'Meadowbrewsg',avatar:'☕',bg:'linear-gradient(135deg,#2a2a2a,#3a3a3a)',emoji:'🍵',title:'New Seasonal Drink: Pandan Oat Latte',text:'Eh don\'t miss out! Our new Pandan Oat Latte is here for a limited time only. Come try before it\'s gone lah! 🌿',action:'See Menu',time:'2h ago',isNew:true},
+  {biz:'Zen Cafe',avatar:'🌿',bg:'linear-gradient(135deg,#d4e8c2,#7ab840)',emoji:'🌿',title:'Weekend Brunch: 15% Off!',text:'This Saturday & Sunday only! Show this update to enjoy 15% off our full brunch menu. Come with friends~',action:'Get Deal',time:'5h ago',isNew:true},
+  {biz:'Villa Creamery',avatar:'🍦',bg:'linear-gradient(135deg,#ffd6e0,#ffb3c6)',emoji:'🍦',title:'New Flavour: Tiger Biscuit Crunch',text:'Wah our new Tiger Biscuit ice cream is here! Available while stocks last!',action:'Visit Us',time:'1d ago',isNew:false},
+  {biz:'Xiang Taiwanese Dessert',avatar:'🍧',bg:'linear-gradient(135deg,#e8f4ef,#6bad9b)',emoji:'🍧',title:'Free Topping Every Tuesday!',text:'Every Tuesday, add any ONE topping FREE for dine-in. Steady bom pi pi! 🎉',action:'Learn More',time:'2d ago',isNew:false}
+];
+
+let coins=50,cardIdx=0,activeFilters=new Set(),starRating=0,leafletMap=null,mapMode='dir';
+let followedBiz=new Set(['Meadowbrewsg','Zen Cafe']);
+let communityPosts=[
+  {user:'foodie_sg',text:'Meadowbrewsg window seat very shiok! Go on weekday morning, super chill. Matcha here one of the best in AMK!',likes:12,liked:false,time:'3h ago',place:'Meadowbrewsg'},
+  {user:'Anonymous',text:'Xiang Taiwanese dessert — the oyster mee sua is underrated sia. Very affordable and uncle very friendly!',likes:8,liked:false,time:'5h ago',place:'Xiang Taiwanese'}
+];
+let currentDetailId=null;
+let isHuntChest=false,huntDiamondReward=false;
+
+// ── ONBOARDING ──
+const OB=["Eh hello! I'm Gemmy~ Ready to jalan jalan and find shiok food together? 🥢","Wah so many choices leh! Pick all your favourites, don't paiseh! 😋","Any dietary needs? Gemmy will jaga for you, don't worry~ 🤍","We're exploring Bishan–AMK first! More neighbourhoods coming soon! 🗺️","Shiok ah! All set already! Let's go hunt for hidden gems together~ 🎉"];
+function obGo(n){
+  document.querySelectorAll('.ob-step').forEach((s,i)=>s.classList.toggle('active',i===n));
+  document.querySelectorAll('.ob-dot').forEach((d,i)=>{d.classList.remove('active','done');if(i<n)d.classList.add('done');else if(i===n)d.classList.add('active');});
+  document.getElementById('bubble').textContent=OB[n];bounceMascot();
+}
+function launchApp(){
+  document.getElementById('foodBg').style.display='none';
+  document.getElementById('onboarding').classList.remove('active');
+  document.getElementById('mainApp').classList.add('active');
+  updateCoins();renderCards();renderTrending();renderCommunity();renderUpdates();renderMapList();renderHunt();
+}
+function bounceMascot(){const m=document.getElementById('mascot');if(!m)return;m.style.transform='scale(1.1) translateY(-5px)';setTimeout(()=>m.style.transform='',260);}
+setInterval(()=>{const m=document.getElementById('mascot');if(m){m.style.transform='translateY(-4px)';setTimeout(()=>m.style.transform='',700);}},2800);
+
+// ── HUNT ──
+let speechTimer=null;
+function renderHunt(){
+  const hm=HUNT_MAPS[huntMapIdx%HUNT_MAPS.length];
+  const stops=hm.stops;
+  const diamondId=hm.diamond.id;
+  const allVisited=stops.every(id=>huntVisited.includes(id));
+
+  // Progress bar
+  const prog=document.getElementById('huntProgress');
+  const total=stops.length+1;
+  prog.innerHTML=[...stops.map((_,i)=>`<div class="prog-step ${huntVisited.includes(stops[i])?'done':i===huntVisited.length?'active':''}"></div>`),
+    `<div class="prog-step ${allVisited?'done':''}" style="background:${allVisited?'var(--gold)':'var(--border)'};"></div>`].join('');
+
+  document.getElementById('huntSubtitle').textContent=allVisited?'💎 Visit the diamond spot to claim your reward!':'Visit all stops to unlock the hidden gem~';
+  document.getElementById('huntCompleteBanner').style.display='none';
+
+  // SVG map
+  const svgW=360,svgH=260;
+  let svgContent=`<defs><radialGradient id="hvig" cx="50%" cy="50%" r="70%"><stop offset="0%" stop-color="#F5E6C8" stop-opacity="0"/><stop offset="100%" stop-color="#C8A870" stop-opacity="0.32"/></radialGradient></defs>
+  <rect width="${svgW}" height="${svgH}" fill="#F5E6C8"/><rect width="${svgW}" height="${svgH}" fill="url(#hvig)"/>
+  <circle cx="20" cy="20" r="14" fill="#C8A870" opacity=".1"/>
+  <circle cx="${svgW-20}" cy="${svgH-20}" r="18" fill="#C8A870" opacity=".09"/>
+  <text x="${svgW/2}" y="16" text-anchor="middle" font-size="9.5" fill="#8B6940" font-weight="800" font-family="Nunito,sans-serif" opacity=".65">✦ Your Treasure Hunt ✦</text>`;
+
+  // Draw dotted trails between visited stops
+  const visitOrder=[...stops.filter(id=>huntVisited.includes(id))];
+  if(allVisited)visitOrder.push(diamondId);
+  for(let i=0;i<visitOrder.length-1;i++){
+    const a=getPos(visitOrder[i],stops,diamondId),b=getPos(visitOrder[i+1],stops,diamondId);
+    const mx=(a.x+b.x)/2+((Math.random()-0.5)*30),my=(a.y+b.y)/2+((Math.random()-0.5)*20);
+    svgContent+=`<path d="M${a.x} ${a.y} Q${mx} ${my} ${b.x} ${b.y}" stroke="#C46B3A" stroke-width="2.5" fill="none" stroke-dasharray="7,5" opacity=".8" stroke-linecap="round"/>`;
+  }
+  // If at least one visited, draw partial path to next
+  if(huntVisited.length>0&&huntVisited.length<stops.length){
+    const lastVis=huntVisited[huntVisited.length-1];
+    const nextIdx=stops.findIndex(id=>!huntVisited.includes(id));
+    if(nextIdx>=0){
+      const a=getPos(lastVis,stops,diamondId),b=getPos(stops[nextIdx],stops,diamondId);
+      svgContent+=`<path d="M${a.x} ${a.y} L${b.x} ${b.y}" stroke="#C46B3A" stroke-width="1.5" fill="none" stroke-dasharray="5,5" opacity=".3" stroke-linecap="round"/>`;
+    }
+  }
+
+  // Draw stops as baby Gemmy mascots
+  stops.forEach((id,idx)=>{
+    const p=getPos(id,stops,diamondId);
+    const vis=huntVisited.includes(id);
+    const isNext=!vis&&stops.filter(sid=>!huntVisited.includes(sid))[0]===id;
+    const place=PLACES.find(pl=>pl.id===id);
+    const animId=`gem-${idx}`;
+    svgContent+=babyGemmy(p.x,p.y,vis,isNext,animId,place.emoji,place.name,idx);
+  });
+
+  // Diamond spot
+  const dp=getPos(diamondId,stops,diamondId);
+  if(allVisited){
+    svgContent+=`<g onclick="visitHuntStop(${diamondId},true)" style="cursor:pointer;">
+      <circle cx="${dp.x}" cy="${dp.y}" r="20" fill="#FFF8E7" stroke="#F2C94C" stroke-width="2.5"/>
+      <text x="${dp.x}" y="${dp.y+6}" text-anchor="middle" font-size="18">💎</text>
+      <text x="${dp.x}" y="${dp.y+24}" text-anchor="middle" font-size="7" fill="#A07800" font-weight="800" font-family="Nunito,sans-serif">${PLACES.find(p=>p.id===diamondId)?.name||'Secret Gem'}</text>
+      <circle cx="${dp.x}" cy="${dp.y}" r="22" fill="none" stroke="#F2C94C" stroke-width="1.5" stroke-dasharray="4,3" opacity=".6"/>
+    </g>`;
+  } else {
+    svgContent+=`<circle cx="${dp.x}" cy="${dp.y}" r="16" fill="#E8D5C0" stroke="#C8A870" stroke-width="1.8"/>
+    <text x="${dp.x}" y="${dp.y+5}" text-anchor="middle" font-size="14" opacity=".4">💎</text>
+    <text x="${dp.x}" y="${dp.y+22}" text-anchor="middle" font-size="7" fill="#C8A870" font-weight="800" font-family="Nunito,sans-serif">???</text>`;
+  }
+
+  // Gemmy wandering on map
+  const gx=60+Math.floor(Math.random()*20),gy=200;
+  svgContent+=`<g class="map-gemmy" style="animation:bounce 1.4s ease-in-out infinite;">
+    ${miniGemmy(gx,gy,20)}
+    <rect x="${gx-22}" y="${gy-38}" width="44" height="14" rx="6" fill="#fff" stroke="#EDD8C0" stroke-width="1.2"/>
+    <text x="${gx}" y="${gy-28}" text-anchor="middle" font-size="6.5" fill="#5C3D2E" font-weight="700" font-family="Nunito,sans-serif" id="gemmySpeech">Eh let's go!</text>
+  </g>`;
+
+  // Compass
+  svgContent+=`<g transform="translate(${svgW-22},18)"><circle cx="0" cy="0" r="12" fill="#F5E6C8" stroke="#C8A870" stroke-width="1.2"/><polygon points="0,-9 2,-3 0,-4 -2,-3" fill="#C46B3A"/><polygon points="0,9 2,3 0,4 -2,3" fill="#8B6940"/><text x="0" y="-11" text-anchor="middle" font-size="5" fill="#C46B3A" font-weight="800" font-family="sans-serif">N</text></g>`;
+
+  document.getElementById('huntMapWrap').innerHTML=`<svg viewBox="0 0 ${svgW} ${svgH}" xmlns="http://www.w3.org/2000/svg" style="width:100%;display:block;">${svgContent}</svg>`;
+
+  // Gemmy speech rotation
+  clearInterval(speechTimer);
+  const speechBubbles=hm.speechBubbles||["Jia you!","Go go go!","Shiok lah!"];
+  let si=0;
+  speechTimer=setInterval(()=>{
+    si=(si+1)%speechBubbles.length;
+    const el=document.getElementById('gemmySpeech');
+    if(el)el.textContent=speechBubbles[si];
+  },3000);
+
+  // Stop cards
+  const stopsHTML=stops.map((id,idx)=>{
+    const place=PLACES.find(p=>p.id===id);
+    const vis=huntVisited.includes(id);
+    const isNext=!vis&&stops.filter(sid=>!huntVisited.includes(sid))[0]===id;
+    return `<div class="stop-card ${vis?'visited':isNext?'':'locked'}">
+      <div class="stop-icon">${place.emoji}${vis?'<div class="stop-check">✓</div>':''}</div>
+      <div style="flex:1">
+        <div class="stop-name">${place.name}</div>
+        <div class="stop-sub">📍 ${place.addr}</div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:5px;align-items:flex-end;">
+        <span class="stop-status ${vis?'status-done':isNext?'status-next':'status-locked'}">${vis?'✓ Visited':isNext?'Next stop →':'Locked 🔒'}</span>
+        ${isNext?`<button class="btn-visit-stop" onclick="visitHuntStop(${id},false)">Visit!</button>`:''}
+        ${vis?`<button class="btn-visit-stop" style="background:var(--teal);" onclick="dirFromHunt('${place.name}')">Directions</button>`:''}
+      </div>
+    </div>`;
+  }).join('');
+  const dPlace=PLACES.find(p=>p.id===diamondId);
+  const diamondCard=`<div class="stop-card diamond ${allVisited?'':'locked'}">
+    <div class="stop-icon">💎</div>
+    <div style="flex:1">
+      <div class="stop-name">${allVisited?dPlace.name:'Hidden Gem'}</div>
+      <div class="stop-sub">${allVisited?'📍 '+dPlace.addr:'Visit all stops to unlock!'}</div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:5px;align-items:flex-end;">
+      <span class="stop-status status-diamond">${allVisited?'💎 Unlocked!':'🔒 Locked'}</span>
+      ${allVisited?`<button class="btn-visit-stop" style="background:var(--gold);color:#7A5500;" onclick="visitHuntStop(${diamondId},true)">Claim 🎁</button>`:''}
+    </div>
+  </div>`;
+  document.getElementById('huntStops').innerHTML=stopsHTML+diamondCard;
+}
+
+function getPos(id,stops,diamondId){
+  if(id===diamondId)return DIAMOND_POS;
+  return HUNT_POS[id]||{x:160,y:130};
+}
+
+function babyGemmy(x,y,visited,isNext,animId,placeEmoji,placeName,idx){
+  const col=visited?'#6BAD9B':isNext?'#D4845A':'#C8A870';
+  const delay=idx*0.4;
+  return `<g onclick="visitHuntStop(${HUNT_MAPS[huntMapIdx%HUNT_MAPS.length].stops[idx]},false)" style="cursor:pointer;animation:bounce 1.4s ${delay}s ease-in-out infinite;">
+    <!-- baby Gemmy body -->
+    <ellipse cx="${x}" cy="${y+4}" rx="9" ry="3" fill="${col}" opacity=".3"/>
+    <rect cx="${x}" cy="${y}" x="${x-8}" y="${y-4}" width="16" height="8" rx="4" fill="${col}" opacity=".7"/>
+    <path d="M${x-5} ${y-4} Q${x-5} ${y-13} ${x} ${y-15} Q${x+5} ${y-13} ${x+5} ${y-4} Z" fill="#FBBF99"/>
+    <ellipse cx="${x}" cy="${y-4}" rx="7" ry="2" fill="#F9A880" opacity=".8"/>
+    <ellipse cx="${x}" cy="${y-7}" rx="6" ry="1.5" fill="#FBBF99"/>
+    <ellipse cx="${x-2}" cy="${y-11}" rx="2.5" ry="2" fill="#F9A880"/>
+    <ellipse cx="${x-2}" cy="${y-12}" rx="1.5" ry="1.2" fill="#FBBF99"/>
+    <!-- eyes -->
+    <path d="M${x-3} ${y-9} Q${x-1.5} ${y-11} ${x} ${y-9}" stroke="#5C3D2E" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+    <path d="M${x+1} ${y-9} Q${x+2.5} ${y-11} ${x+4} ${y-9}" stroke="#5C3D2E" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+    <ellipse cx="${x-2}" cy="${y-7.5}" rx="1.2" ry=".7" fill="#F4A0A0" opacity=".5"/>
+    <ellipse cx="${x+3}" cy="${y-7.5}" rx="1.2" ry=".7" fill="#F4A0A0" opacity=".5"/>
+    <!-- place label -->
+    <rect x="${x-22}" y="${y-32}" width="44" height="12" rx="5" fill="${visited?'#EFF8F5':isNext?'#FFF0E4':'#F5E6D0'}" stroke="${col}" stroke-width="1"/>
+    <text x="${x}" y="${y-23}" text-anchor="middle" font-size="6" fill="${visited?'#3D7A6B':isNext?'#C46B3A':'#9B7B5A'}" font-weight="800" font-family="Nunito,sans-serif">${placeName.length>10?placeName.slice(0,9)+'…':placeName}</text>
+    ${visited?`<text x="${x+6}" y="${y-3}" text-anchor="middle" font-size="7">✓</text>`:''}
+  </g>`;
+}
+
+function miniGemmy(x,y,size){
+  const s=size/20;
+  return `<ellipse cx="${x}" cy="${y+s*2}" rx="${s*9}" ry="${s*3}" fill="#E8CC8A"/>
+  <rect x="${x-s*8}" y="${y-s*2}" width="${s*16}" height="${s*6}" rx="${s*4}" fill="#F0D8A0"/>
+  <path d="M${x-s*5} ${y-s*2} Q${x-s*5} ${y-s*13} ${x} ${y-s*15} Q${x+s*5} ${y-s*13} ${x+s*5} ${y-s*2} Z" fill="#FBBF99"/>
+  <ellipse cx="${x}" cy="${y-s*2}" rx="${s*7}" ry="${s*2}" fill="#F9A880" opacity=".8"/>
+  <path d="M${x-s*3} ${y-s*9} Q${x-s*1.5} ${y-s*11} ${x} ${y-s*9}" stroke="#5C3D2E" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+  <path d="M${x+s} ${y-s*9} Q${x+s*2.5} ${y-s*11} ${x+s*4} ${y-s*9}" stroke="#5C3D2E" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+  <path d="M${x-s*2} ${y-s*7} Q${x} ${y-s*5} ${x+s*2} ${y-s*7}" stroke="#5C3D2E" stroke-width="1" fill="none" stroke-linecap="round"/>
+  <ellipse cx="${x-s*2}" cy="${y-s*7.5}" rx="${s*1.2}" ry="${s*.7}" fill="#F4A0A0" opacity=".5"/>
+  <ellipse cx="${x+s*3}" cy="${y-s*7.5}" rx="${s*1.2}" ry="${s*.7}" fill="#F4A0A0" opacity=".5"/>`;
+}
+
+function visitHuntStop(id,isDiamond){
+  const hm=HUNT_MAPS[huntMapIdx%HUNT_MAPS.length];
+  const place=PLACES.find(p=>p.id===id);
+  if(!place)return;
+  if(isDiamond){
+    huntDiamondReward=true;
+    document.getElementById('chestTitle').textContent='💎 Hidden Gem Unlocked!';
+    document.getElementById('chestSubtxt').textContent='Open the special chest for MEGA rewards!';
+    isHuntChest=true;
+    // First direct to google maps
+    const dir=DIRS[place.name];
+    if(dir)window.open(`https://www.google.com/maps/dir/?api=1&destination=${dir.addr}&travelmode=transit`,'_blank');
+    setTimeout(()=>document.getElementById('chestPop').classList.add('open'),400);
+    return;
+  }
+  if(!huntVisited.includes(id)){
+    huntVisited.push(id);
+    const dir=DIRS[place.name];
+    if(dir)window.open(`https://www.google.com/maps/dir/?api=1&destination=${dir.addr}&travelmode=transit`,'_blank');
+    // After a short delay, show chest popup
+    isHuntChest=false;huntDiamondReward=false;
+    document.getElementById('chestTitle').textContent='🗺️ Stop Visited! Claim your coins~';
+    document.getElementById('chestSubtxt').textContent=`You visited ${place.name}! Open the chest to collect!`;
+    setTimeout(()=>{document.getElementById('chestPop').classList.add('open');renderHunt();},500);
+  } else {
+    const dir=DIRS[place.name];
+    if(dir)window.open(`https://www.google.com/maps/dir/?api=1&destination=${dir.addr}&travelmode=transit`,'_blank');
+  }
+}
+
+function dirFromHunt(name){
+  const dir=DIRS[name];
+  if(dir)window.open(`https://www.google.com/maps/dir/?api=1&destination=${dir.addr}&travelmode=transit`,'_blank');
+}
+
+function newHuntMap(){
+  huntMapIdx++;huntVisited=[];huntComplete=false;
+  document.getElementById('huntCompleteBanner').style.display='none';
+  renderHunt();
+}
+
+// ── CHEST / REWARD ──
+function openChestNow(){
+  document.getElementById('chestPop').classList.remove('open');
+  const c=document.getElementById('chestSvg');c.style.transform='scale(1.15) rotate(-8deg)';setTimeout(()=>c.style.transform='',300);
+  if(huntDiamondReward){
+    // Diamond reward — 1000 coins OR 2x
+    const hm=HUNT_MAPS[huntMapIdx%HUNT_MAPS.length];
+    const bonus=hm.diamond.bonus;
+    huntDiamondReward=false;
+    if(bonus==='1000'){
+      coins+=1000;updateCoins();
+      showReward('🎊','Waaah! +1000 coins MEGA reward!','💎 +1000 🪙','Hidden gem bonus lah! You completed the map, so proud of you~');
+    } else {
+      showReward('✨','2× Multiplier activated!','✨ 2× Next Draw','Your next treasure chest draw gives DOUBLE coins. Go use it lah!');
+    }
+    // Show complete banner
+    huntComplete=true;
+    document.getElementById('huntCompleteBanner').style.display='block';
+    return;
+  }
+  // Normal chest draw
+  const roll=Math.random()*100;let cum=0,reward=RARITIES[0];
+  for(const r of RARITIES){cum+=r.w;if(roll<cum){reward=r;break;}}
+  coins+=reward.coins;updateCoins();
+  showReward(reward.emoji,reward.msg,'+'+reward.coins+' 🪙',reward.msg);
+}
+function showReward(emoji,title,coinsText,msg){
+  document.getElementById('rEmoji').textContent=emoji;
+  document.getElementById('rCoins').textContent=coinsText;
+  document.getElementById('rMsg').textContent=msg;
+  document.getElementById('rewardPop').classList.add('open');
+}
+function updateCoins(){document.getElementById('coinDisplay').textContent=coins;document.getElementById('balanceDisplay').textContent=coins;updateVBtns();}
+function updateVBtns(){['vb1','vb2','vb3'].forEach(id=>{document.getElementById(id).disabled=coins<1000;});}
+function redeemV(cost,name){if(coins<cost)return;coins-=cost;updateCoins();alert('🎟️ Your "'+name+'" is redeemed! Jia you!');}
+function showQRModal(){document.getElementById('qrModal').classList.add('open');}
+
+// Simulate QR scan (demo button)
+function simulateQRScan(){
+  isHuntChest=false;huntDiamondReward=false;
+  document.getElementById('chestTitle').textContent='✅ QR Scanned!';
+  document.getElementById('chestSubtxt').textContent='Business scanned your code! Open your chest to collect coins~';
+  document.getElementById('chestPop').classList.add('open');
+}
+
+// ── SWIPE ──
+function renderCards(){
+  const area=document.getElementById('swipeArea');area.innerHTML='';
+  const pool=activeFilters.size===0?PLACES.slice(0,5):PLACES.filter(p=>p.filters&&p.filters.some(f=>activeFilters.has(f)));
+  if(!pool.length){area.innerHTML='<div style="text-align:center;padding:48px 18px;color:var(--tan);font-weight:700;font-size:.83rem;">No places match your filters lah! Try removing some~ 😅</div>';return;}
+  const show=[...pool].slice(cardIdx%pool.length).concat([...pool]).slice(0,3).reverse();
+  show.forEach((p,i)=>{
+    const el=document.createElement('div');el.className='scard';
+    el.style.cssText=`z-index:${i+1};transform:scale(${0.93+i*0.035}) translateY(${(2-i)*-10}px);`;
+    el.innerHTML=`<div class="stamp stamp-l">♡ SAVE</div><div class="stamp stamp-r">✕ SKIP</div>
+      <div class="scard-img"><span style="font-size:4rem;">${p.emoji}</span></div>
+      <div class="scard-body">
+        <div class="scard-top"><div class="scard-name">${p.name}</div><div class="scard-price">${p.price}</div></div>
+        <div class="scard-tags">${p.tags.map(t=>`<span class="tag tag-${t.c}">${t.t}</span>`).join('')}</div>
+        <div class="scard-desc">${p.desc.slice(0,90)}...</div>
+        <div class="scard-loc">📍 ${p.addr}</div>
+      </div>
+      <div class="scard-actions">
+        <button class="scard-btn btn-nope" onclick="doSwipe(event,-1)">✕ Skip</button>
+        <button class="scard-btn btn-visit" onclick="openDetail(${p.id},event)">See More</button>
+        <button class="scard-btn btn-like" onclick="doSwipe(event,1)">♡ Save</button>
+      </div>`;
+    setupDrag(el);area.appendChild(el);
+  });
+}
+function setupDrag(el){
+  let sx=0,dx=0,drag=false;
+  const s=e=>{sx=(e.touches?e.touches[0].clientX:e.clientX);drag=true;el.style.transition='none';};
+  const m=e=>{if(!drag)return;dx=(e.touches?e.touches[0].clientX:e.clientX)-sx;el.style.transform=`translateX(${dx}px) rotate(${dx*.07}deg)`;el.querySelector('.stamp-l').style.opacity=Math.max(0,dx/60);el.querySelector('.stamp-r').style.opacity=Math.max(0,-dx/60);};
+  const end=()=>{if(!drag)return;drag=false;if(dx>80)animSwipe(el,1);else if(dx<-80)animSwipe(el,-1);else{el.style.transition='transform .3s';el.style.transform='';el.querySelector('.stamp-l').style.opacity=0;el.querySelector('.stamp-r').style.opacity=0;}dx=0;};
+  el.addEventListener('mousedown',s);el.addEventListener('touchstart',s,{passive:true});
+  window.addEventListener('mousemove',m);window.addEventListener('touchmove',m,{passive:true});
+  window.addEventListener('mouseup',end);window.addEventListener('touchend',end);
+}
+function doSwipe(e,dir){e.stopPropagation();const top=document.getElementById('swipeArea').querySelector('.scard:last-child');if(top)animSwipe(top,dir);}
+function animSwipe(el,dir){el.style.transition='transform .35s ease,opacity .35s';el.style.transform=`translateX(${dir*500}px) rotate(${dir*22}deg)`;el.style.opacity='0';cardIdx++;setTimeout(renderCards,340);}
+function toggleFilter(el,f){activeFilters.has(f)?activeFilters.delete(f):activeFilters.add(f);el.classList.toggle('on');cardIdx=0;renderCards();}
+
+// ── TRENDING ──
+const STARS=[4.8,4.7,4.6,4.7,4.8,4.5];const VISITS=[87,55,54,63,78,41];
+function renderTrending(){document.getElementById('trendingRow').innerHTML=PLACES.slice(0,5).map((p,i)=>`<div class="tcard" onclick="openDetail(${p.id})"><div class="tcard-img">${p.emoji}</div><div class="tcard-body"><div class="tcard-name">${p.name}</div><div class="tcard-sub">⭐ ${STARS[i]} · ${VISITS[i]} visits</div></div></div>`).join('');}
+
+// ── DETAIL ──
+function openDetail(id,e){
+  if(e)e.stopPropagation();
+  const p=PLACES.find(x=>x.id===id);if(!p)return;
+  currentDetailId=id;
+  document.getElementById('mImg').textContent=p.emoji;
+  document.getElementById('mName').textContent=p.name+' · '+p.price;
+  document.getElementById('mTags').innerHTML=p.tags.map(t=>`<span class="tag tag-${t.c}">${t.t}</span>`).join('');
+  document.getElementById('mDesc').textContent=p.desc;
+  document.getElementById('mMenu').innerHTML=p.menu.map(m=>`<div class="m-item"><span>${m[0]}</span><span>${m[1]}</span></div>`).join('');
+  document.getElementById('mUse').innerHTML=p.use.map(u=>`<div class="use-badge">${u}</div>`).join('');
+  document.getElementById('detailModal').classList.add('open');
+}
+function closeModal(){document.getElementById('detailModal').classList.remove('open');currentDetailId=null;}
+function goNowFromDetail(){
+  if(currentDetailId===null)return;
+  const p=PLACES.find(x=>x.id===currentDetailId);if(!p)return;
+  closeModal();
+  const dir=DIRS[p.name];
+  if(dir)window.open(`https://www.google.com/maps/dir/?api=1&destination=${dir.addr}&travelmode=transit`,'_blank');
+}
+function dirFromDetail(){
+  if(currentDetailId===null)return;
+  const p=PLACES.find(x=>x.id===currentDetailId);if(!p)return;
+  closeModal();showDir(p.name);
+}
+
+// ── COMMUNITY ──
+function hasBadWord(t){return BAD_WORDS.some(w=>t.toLowerCase().includes(w));}
+function renderCommunity(){
+  document.getElementById('communityFeed').innerHTML=communityPosts.map((p,i)=>`
+    <div class="tip-post">
+      <div class="tip-header">
+        <div class="tip-avatar" style="background:${['var(--orange)','var(--teal)','#9B7FD4'][i%3]}">${p.user==='Anonymous'?'👤':p.user[0].toUpperCase()}</div>
+        <div><div class="tip-user">${p.user}</div><div class="tip-place">📍 ${p.place} · ${p.time}</div></div>
+      </div>
+      <div class="tip-text">${p.text}</div>
+      <div class="tip-actions">
+        <button class="tip-action ${p.liked?'liked':''}" onclick="likePost(${i})">❤️ ${p.likes}</button>
+        <button class="tip-action" onclick="alert('Reply feature coming soon lah! 💬')">💬 Reply</button>
+      </div>
+    </div>`).join('');
+}
+function likePost(i){communityPosts[i].liked?communityPosts[i].likes--:communityPosts[i].likes++;communityPosts[i].liked=!communityPosts[i].liked;renderCommunity();}
+function submitPost(){
+  const text=document.getElementById('postText').value.trim();
+  let name=document.getElementById('postName').value.trim()||'Anonymous';
+  if(!text){alert('Write something first lah! ✏️');return;}
+  if(hasBadWord(text)||hasBadWord(name)){alert('Eh, please keep it clean and respectful lah! No inappropriate words allowed. 🙏');return;}
+  communityPosts.unshift({user:name.slice(0,20),text,likes:0,liked:false,time:'Just now',place:'Bishan–AMK'});
+  document.getElementById('postText').value='';document.getElementById('postName').value='';renderCommunity();
+}
+
+// ── UPDATES ──
+function renderUpdates(){
+  const feed=BIZ_UPDATES.filter(u=>followedBiz.size===0||followedBiz.has(u.biz));
+  document.getElementById('followedRow').innerHTML=PLACES.slice(0,5).map(p=>`<div class="follow-pill ${followedBiz.has(p.name)?'active':''}" onclick="toggleFollow('${p.name}')">${p.emoji} ${p.name}</div>`).join('');
+  document.getElementById('updatesFeed').innerHTML=feed.length===0
+    ?'<div style="text-align:center;padding:38px 18px;color:var(--tan);font-weight:700;font-size:.83rem;">Follow some businesses above to see their updates! 👆</div>'
+    :feed.map(u=>`<div class="update-card ${u.isNew?'new-notif':''}">
+      <div class="follow-badge" onclick="toggleFollow('${u.biz}')">✓ Following</div>
+      <div class="update-biz"><div class="biz-avatar" style="background:${u.bg.includes('2a2a2a')?'#2a2a2a':u.avatar==='🌿'?'#7ab840':u.avatar==='🍦'?'#ffb3c6':'#6bad9b'}">${u.avatar}</div>
+      <div><div class="biz-name">${u.biz}${u.isNew?` <span class="notif-dot"></span>`:''}</div><div class="biz-time">${u.time}</div></div></div>
+      <div class="update-img" style="background:${u.bg}">${u.emoji}</div>
+      <div class="update-title">${u.title}</div>
+      <div class="update-text">${u.text}</div>
+      <div class="update-actions"><button class="upd-btn primary">${u.action}</button><button class="upd-btn" onclick="showDir('${u.biz}')">📍 Directions</button></div>
+    </div>`).join('');
+}
+function toggleFollow(biz){followedBiz.has(biz)?followedBiz.delete(biz):followedBiz.add(biz);renderUpdates();}
+
+// ── MAP ──
+function renderMapList(){document.getElementById('mapList').innerHTML=PLACES.slice(0,5).map(p=>`<div class="map-card" onclick="showDir('${p.name}')"><div class="mc-icon">${p.emoji}</div><div style="flex:1"><div class="mc-name">${p.name}</div><div class="mc-dist">📍 ${p.addr} · ${p.price}</div></div><button class="btn-dir">Directions</button></div>`).join('');}
+function switchMap(mode){
+  mapMode=mode;
+  document.getElementById('tab-dir').classList.toggle('on',mode==='dir');
+  document.getElementById('tab-live').classList.toggle('on',mode==='live');
+  document.getElementById('dirMapWrap').style.display=mode==='dir'?'block':'none';
+  document.getElementById('leafletMap').style.display=mode==='live'?'block':'none';
+  if(mode==='live')initLeaflet();
+}
+function initLeaflet(){
+  if(leafletMap)return;
+  const el=document.getElementById('leafletMap');el.style.height='280px';
+  leafletMap=L.map(el).setView([1.3600,103.8430],14);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap'}).addTo(leafletMap);
+  el.style.filter='sepia(22%) saturate(82%)';
+  const icon=L.divIcon({html:'<div style="font-size:19px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.3))">🎁</div>',className:'',iconSize:[24,24],iconAnchor:[12,24]});
+  PLACES.slice(0,5).forEach(p=>{L.marker([p.lat,p.lng],{icon}).addTo(leafletMap).bindPopup(`<b>${p.name}</b><br><small>${p.addr}</small><br><button onclick="openGMaps('${DIRS[p.name]?.addr||p.name}','transit')" style="background:#D4845A;color:#fff;border:none;border-radius:8px;padding:4px 10px;font-weight:700;cursor:pointer;margin-top:5px;font-family:Nunito,sans-serif;font-size:.72rem;">Go in Maps 🗺️</button>`);});
+  if(navigator.geolocation){navigator.geolocation.getCurrentPosition(pos=>{L.circleMarker([pos.coords.latitude,pos.coords.longitude],{radius:8,fillColor:'#D4845A',color:'#fff',weight:2,fillOpacity:1}).addTo(leafletMap).bindPopup('You are here! 📍');leafletMap.setView([pos.coords.latitude,pos.coords.longitude],15);},()=>{});}
+  setTimeout(()=>leafletMap.invalidateSize(),200);
+}
+
+// ── DIRECTIONS — straight to Google Maps ──
+function openGMaps(addr,mode){window.open(`https://www.google.com/maps/dir/?api=1&destination=${addr}&travelmode=${mode}`,'_blank');}
+function showDir(name){
+  const entry=DIRS[name];if(!entry){alert('Opening Google Maps...');return;}
+  document.getElementById('dirName').textContent='📍 '+name;
+  document.getElementById('dirOptions').innerHTML=entry.opts.map(o=>`
+    <div class="dir-opt">
+      <div style="font-size:1.25rem;">${o.icon}</div>
+      <div style="flex:1"><div class="dir-mode">${o.mode}</div><div class="dir-detail">${o.detail}</div></div>
+      <button class="btn-nav" onclick="openGMaps('${entry.addr}','${o.gm}')">Go 🗺️</button>
+    </div>`).join('');
+  document.getElementById('dirModal').classList.add('open');
+}
+function closeDir(){document.getElementById('dirModal').classList.remove('open');}
+
+// ── NAV ──
+function showPage(p){
+  document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
+  document.querySelectorAll('.bnav-btn').forEach(x=>x.classList.remove('active'));
+  document.getElementById('page-'+p).classList.add('active');
+  document.getElementById('bnav-'+p).classList.add('active');
+  if(p==='map'&&mapMode==='live')setTimeout(()=>leafletMap&&leafletMap.invalidateSize(),200);
+}
+
+// ── FEEDBACK ──
+function rateStar(n){starRating=n;document.querySelectorAll('.star').forEach((s,i)=>s.classList.toggle('on',i<n));}
+function submitFeedback(){if(!starRating){alert('Give us a rating first lah! ⭐');return;}document.getElementById('fbText').value='';document.querySelectorAll('.star').forEach(s=>s.classList.remove('on'));starRating=0;alert('🙏 Thank you! Gemmy will pass it along~ We\'ll keep improving lah!');}
+
+// ── GEMMY ──
+const QUIPS=["Eh, go explore lah! 🗺️","Wah so many hidden gems here!","Hungry already? Check the map~","Don't forget to collect coins ah!","Aiyoh which one to pick sia 😋","Try the Let's Hunt tab!","Go visit your next stop lah!"];
+let qIdx=0;
+function gemSpeak(){document.querySelector('.quip')?.remove();const b=document.createElement('div');b.className='quip';b.textContent=QUIPS[qIdx++%QUIPS.length];document.body.appendChild(b);setTimeout(()=>b.remove(),2400);}
+setInterval(()=>{if(Math.random()<0.25&&document.getElementById('mainApp').classList.contains('active'))gemSpeak();},9000);
+</script>
+</body>
+</html>
